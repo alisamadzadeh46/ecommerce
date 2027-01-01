@@ -94,6 +94,10 @@ class CartTest(APITestCase):
         self.phone.refresh_from_db()
         self.assertEqual((self.phone.amount, Order.objects.count(), Cart.objects.count()), (5, 0, 2))
 
+    def test_messages_in_persian(self):
+        response = self.client.post('/cart/checkout/', {'address': self.address.pk}, headers={'accept-language': 'fa-IR'})
+        self.assertEqual(response.data['detail'], 'سبد خرید شما خالی است.')
+
     def test_address_of_another_user(self):
         self.add(self.phone)
         self.address.user = self.other

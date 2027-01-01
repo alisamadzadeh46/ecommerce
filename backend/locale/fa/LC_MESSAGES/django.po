@@ -1,0 +1,48 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Ecommerce\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: account/serializer.py
+msgid "This email is used by another account."
+msgstr "این ایمیل برای حساب دیگری ثبت شده است."
+
+#: account/serializer.py
+msgid "Enter a valid phone number."
+msgstr "یک شماره‌ی تلفن درست وارد کنید."
+
+#: account/serializer.py
+msgid "The postal code must have 10 digits."
+msgstr "کد پستی باید ۱۰ رقم باشد."
+
+#: cart/models.py
+msgid "Your cart is empty."
+msgstr "سبد خرید شما خالی است."
+
+#: cart/models.py
+#, python-format
+msgid "%(product)s is no longer available."
+msgstr "«%(product)s» دیگر موجود نیست."
+
+#: cart/models.py
+#, python-format
+msgid "Only %(count)d of %(product)s left in stock."
+msgstr "از «%(product)s» فقط %(count)d عدد در انبار مانده است."
+
+#: cart/views.py
+msgid "This product is out of stock."
+msgstr "این محصول ناموجود است."
+
+#: cart/views.py
+#, python-format
+msgid "Only %(count)d left in stock."
+msgstr "فقط %(count)d عدد در انبار مانده است."
+
+#: cart/views.py
+msgid "This order can no longer be canceled."
+msgstr "این سفارش را دیگر نمی‌توان لغو کرد."

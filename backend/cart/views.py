@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
@@ -18,7 +19,8 @@ class CartAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def cart_response(self, code=status.HTTP_200_OK):
-        items = list(Cart.objects.filter(user=self.request.user).select_related('product'))
+        items = list(Cart.objects.filter(user=self.request.user).select_related('product')
+                     .prefetch_related('product__children'))
         price = sum(item.product.price * item.count for item in items)
         total = sum(item.total_price for item in items)
         data = {
@@ -38,9 +40,9 @@ class CartAPIView(APIView):
     @staticmethod
     def check_stock(product, count):
         if product.amount == 0:
-            raise ValidationError({'detail': 'This product is out of stock.'})
+            raise ValidationError({'detail': _('This product is out of stock.')})
         if product.amount < count:
-            raise ValidationError({'detail': f'Only {product.amount} left in stock.'})
+            raise ValidationError({'detail': _('Only %(count)d left in stock.') % {'count': product.amount}})
 
 
 class CartDetail(CartAPIView):
@@ -122,5 +124,5 @@ class CancelOrder(APIView):
     def post(self, request, pk):
         order = get_object_or_404(Order, pk=pk, user=request.user)
         if not order.cancel():
-            raise ValidationError({'detail': 'This order can no longer be canceled.'})
+            raise ValidationError({'detail': _('This order can no longer be canceled.')})
         return Response(OrderSerializer(order, context={'request': request}).data)

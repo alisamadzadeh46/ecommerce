@@ -1,0 +1,980 @@
+[
+  {
+    "model": "home.category",
+    "pk": 1,
+    "fields": {
+      "parent": null,
+      "title": "دیجیتال",
+      "image": "category/digital.png",
+      "slug": "digital",
+      "status": "True",
+      "create_at": "2026-12-31T23:12:10Z",
+      "update_at": "2026-12-31T23:12:10Z",
+      "lft": 1,
+      "rght": 6,
+      "level": 0,
+      "tree_id": 1
+    }
+  },
+  {
+    "model": "home.category",
+    "pk": 8,
+    "fields": {
+      "parent": 1,
+      "title": "گوشی",
+      "image": "category/phone.png",
+      "slug": "phones",
+      "status": "True",
+      "create_at": "2026-12-31T23:12:10Z",
+      "update_at": "2026-12-31T23:12:10Z",
+      "lft": 2,
+      "rght": 3,
+      "level": 1,
+      "tree_id": 1
+    }
+  },
+  {
+    "model": "home.category",
+    "pk": 9,
+    "fields": {
+      "parent": 1,
+      "title": "قاب",
+      "image": "category/case.png",
+      "slug": "cases",
+      "status": "True",
+      "create_at": "2026-12-31T23:12:10Z",
+      "update_at": "2026-12-31T23:12:10Z",
+      "lft": 4,
+      "rght": 5,
+      "level": 1,
+      "tree_id": 1
+    }
+  },
+  {
+    "model": "home.category",
+    "pk": 3,
+    "fields": {
+      "parent": null,
+      "title": "پوشاک",
+      "image": "category/tshirt.png",
+      "slug": "clothing",
+      "status": "True",
+      "create_at": "2026-12-31T23:12:10Z",
+      "update_at": "2026-12-31T23:12:10Z",
+      "lft": 1,
+      "rght": 2,
+      "level": 0,
+      "tree_id": 2
+    }
+  },
+  {
+    "model": "home.category",
+    "pk": 2,
+    "fields": {
+      "parent": null,
+      "title": "کتاب",
+      "image": "category/open-book.png",
+      "slug": "books",
+      "status": "True",
+      "create_at": "2026-12-31T23:12:10Z",
+      "update_at": "2026-12-31T23:12:10Z",
+      "lft": 1,
+      "rght": 2,
+      "level": 0,
+      "tree_id": 3
+    }
+  },
+  {
+    "model": "home.category",
+    "pk": 4,
+    "fields": {
+      "parent": null,
+      "title": "خانه",
+      "image": "category/home.png",
+      "slug": "home",
+      "status": "True",
+      "create_at": "2026-12-31T23:12:10Z",
+      "update_at": "2026-12-31T23:12:10Z",
+      "lft": 1,
+      "rght": 2,
+      "level": 0,
+      "tree_id": 4
+    }
+  },
+  {
+    "model": "home.category",
+    "pk": 5,
+    "fields": {
+      "parent": null,
+      "title": "سلامت",
+      "image": "category/heart.png",
+      "slug": "health",
+      "status": "True",
+      "create_at": "2026-12-31T23:12:10Z",
+      "update_at": "2026-12-31T23:12:10Z",
+      "lft": 1,
+      "rght": 2,
+      "level": 0,
+      "tree_id": 5
+    }
+  },
+  {
+    "model": "home.category",
+    "pk": 7,
+    "fields": {
+      "parent": null,
+      "title": "خودرو",
+      "image": "category/car.png",
+      "slug": "car",
+      "status": "True",
+      "create_at": "2026-12-31T23:12:10Z",
+      "update_at": "2026-12-31T23:12:10Z",
+      "lft": 1,
+      "rght": 2,
+      "level": 0,
+      "tree_id": 6
+    }
+  },
+  {
+    "model": "home.category",
+    "pk": 6,
+    "fields": {
+      "parent": null,
+      "title": "نوشیدنی",
+      "image": "category/cocktail.png",
+      "slug": "drinks",
+      "status": "True",
+      "create_at": "2026-12-31T23:12:10Z",
+      "update_at": "2026-12-31T23:12:10Z",
+      "lft": 1,
+      "rght": 2,
+      "level": 0,
+      "tree_id": 7
+    }
+  },
+  {
+    "model": "home.product",
+    "pk": 1,
+    "fields": {
+      "category": 8,
+      "title": "گوشی سامسونگ گلکسی A71 ظرفیت ۱۲۸ گیگابایت",
+      "keywords": "سامسونگ, گلکسی, گوشی, موبایل, samsung, galaxy, a71, 128",
+      "description": "گوشی ۶٫۷ اینچی با صفحه‌ی AMOLED و دوربین ۶۴ مگاپیکسلی",
+      "image": "product_main/galaxy-a71.jpg",
+      "price": 420,
+      "offer": 379,
+      "amount": 12,
+      "detail": "گلکسی A71 صفحه‌ی ۶٫۷ اینچی Super AMOLED Plus، دوربین چهارگانه با حسگر اصلی ۶۴ مگاپیکسلی و باتری ۴۵۰۰ میلی‌آمپرساعتی با شارژ سریع ۲۵ واتی دارد.",
+      "slug": "samsung-galaxy-a71",
+      "status": "True",
+      "color": "نقره‌ای، مشکی، آبی، صورتی",
+      "score": 4.5,
+      "club": "۳۵ امتیاز",
+      "warranty": "۱۸ ماه",
+      "amazing": true,
+      "create_at": "2026-12-31T23:12:11.097Z",
+      "update_at": "2026-12-31T23:12:11.097Z"
+    }
+  },
+  {
+    "model": "home.product",
+    "pk": 2,
+    "fields": {
+      "category": 8,
+      "title": "گوشی سامسونگ گلکسی A12 ظرفیت ۶۴ گیگابایت",
+      "keywords": "سامسونگ, گلکسی, گوشی, موبایل, samsung, galaxy, a12, 64",
+      "description": "گوشی ۶٫۵ اینچی با باتری ۵۰۰۰ میلی‌آمپرساعتی",
+      "image": "product_main/galaxy-a12.jpg",
+      "price": 180,
+      "offer": 0,
+      "amount": 25,
+      "detail": "گلکسی A12 صفحه‌ی ۶٫۵ اینچی، دوربین چهارگانه با حسگر اصلی ۴۸ مگاپیکسلی و باتری ۵۰۰۰ میلی‌آمپرساعتی دارد.",
+      "slug": "samsung-galaxy-a12",
+      "status": "True",
+      "color": "سفید، آبی، مشکی",
+      "score": 0.0,
+      "club": "۱۵ امتیاز",
+      "warranty": "۱۸ ماه",
+      "amazing": true,
+      "create_at": "2026-12-31T23:12:11.970Z",
+      "update_at": "2026-12-31T23:12:11.970Z"
+    }
+  },
+  {
+    "model": "home.product",
+    "pk": 3,
+    "fields": {
+      "category": 9,
+      "title": "قاب شفاف گلکسی A71",
+      "keywords": "قاب, کاور, گارد, شفاف, case, clear, a71",
+      "description": "قاب شفاف و انعطاف‌پذیر",
+      "image": "product_main/galaxy-a71-clear-case.jpg",
+      "price": 15,
+      "offer": 12,
+      "amount": 40,
+      "detail": "قابی شفاف و انعطاف‌پذیر که رنگ گوشی را پنهان نمی‌کند.",
+      "slug": "galaxy-a71-clear-case",
+      "status": "True",
+      "color": "شفاف",
+      "score": 0.0,
+      "club": "۱ امتیاز",
+      "warranty": "ندارد",
+      "amazing": true,
+      "create_at": "2026-12-31T23:12:12.838Z",
+      "update_at": "2026-12-31T23:12:12.838Z"
+    }
+  },
+  {
+    "model": "home.product",
+    "pk": 4,
+    "fields": {
+      "category": 9,
+      "title": "قاب کربنی گلکسی A71",
+      "keywords": "قاب, کاور, گارد, کربن, case, carbon, a71",
+      "description": "قاب ضربه‌گیر با طرح کربن",
+      "image": "product_main/galaxy-a71-carbon-case.jpg",
+      "price": 18,
+      "offer": 0,
+      "amount": 0,
+      "detail": "قابی انعطاف‌پذیر با طرح کربن و لبه‌های برجسته دور دوربین.",
+      "slug": "galaxy-a71-carbon-case",
+      "status": "True",
+      "color": "مشکی",
+      "score": 0.0,
+      "club": "۱ امتیاز",
+      "warranty": "ندارد",
+      "amazing": true,
+      "create_at": "2026-12-31T23:12:13.107Z",
+      "update_at": "2026-12-31T23:12:13.107Z"
+    }
+  },
+  {
+    "model": "home.images",
+    "pk": 1,
+    "fields": {
+      "product": 1,
+      "title": "نقره‌ای",
+      "image": "product_image/galaxy-a71-silver.jpg"
+    }
+  },
+  {
+    "model": "home.images",
+    "pk": 2,
+    "fields": {
+      "product": 1,
+      "title": "رنگ‌ها",
+      "image": "product_image/galaxy-a71-colors.jpg"
+    }
+  },
+  {
+    "model": "home.images",
+    "pk": 3,
+    "fields": {
+      "product": 2,
+      "title": "رنگ‌ها",
+      "image": "product_image/galaxy-a12-colors.jpg"
+    }
+  },
+  {
+    "model": "home.images",
+    "pk": 4,
+    "fields": {
+      "product": 2,
+      "title": "مشکی",
+      "image": "product_image/galaxy-a12-black.jpg"
+    }
+  },
+  {
+    "model": "home.images",
+    "pk": 5,
+    "fields": {
+      "product": 2,
+      "title": "سفید",
+      "image": "product_image/galaxy-a12-white.jpg"
+    }
+  },
+  {
+    "model": "home.images",
+    "pk": 6,
+    "fields": {
+      "product": 3,
+      "title": "شفاف",
+      "image": "product_main/galaxy-a71-clear-case.jpg"
+    }
+  },
+  {
+    "model": "home.images",
+    "pk": 7,
+    "fields": {
+      "product": 4,
+      "title": "مشکی",
+      "image": "product_main/galaxy-a71-carbon-case.jpg"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 1,
+    "fields": {
+      "product": 1,
+      "title": "صفحه",
+      "value": ""
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 2,
+    "fields": {
+      "product": 1,
+      "title": "اندازه",
+      "value": "۶٫۷ اینچ"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 3,
+    "fields": {
+      "product": 1,
+      "title": "وضوح",
+      "value": "۱۰۸۰ × ۲۴۰۰"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 4,
+    "fields": {
+      "product": 1,
+      "title": "فناوری",
+      "value": "Super AMOLED Plus"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 5,
+    "fields": {
+      "product": 1,
+      "title": "سخت‌افزار",
+      "value": ""
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 6,
+    "fields": {
+      "product": 1,
+      "title": "پردازنده",
+      "value": "Snapdragon 730"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 7,
+    "fields": {
+      "product": 1,
+      "title": "حافظه",
+      "value": "۸ گیگابایت"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 8,
+    "fields": {
+      "product": 1,
+      "title": "فضای ذخیره",
+      "value": "۱۲۸ گیگابایت"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 9,
+    "fields": {
+      "product": 1,
+      "title": "دوربین",
+      "value": ""
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 10,
+    "fields": {
+      "product": 1,
+      "title": "دوربین اصلی",
+      "value": "۶۴ مگاپیکسل"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 11,
+    "fields": {
+      "product": 1,
+      "title": "دوربین جلو",
+      "value": "۳۲ مگاپیکسل"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 12,
+    "fields": {
+      "product": 1,
+      "title": "بدنه",
+      "value": ""
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 13,
+    "fields": {
+      "product": 1,
+      "title": "باتری",
+      "value": "۴۵۰۰ میلی‌آمپرساعت"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 14,
+    "fields": {
+      "product": 1,
+      "title": "وزن",
+      "value": "۱۷۹ گرم"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 15,
+    "fields": {
+      "product": 2,
+      "title": "صفحه",
+      "value": ""
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 16,
+    "fields": {
+      "product": 2,
+      "title": "اندازه",
+      "value": "۶٫۵ اینچ"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 17,
+    "fields": {
+      "product": 2,
+      "title": "وضوح",
+      "value": "۷۲۰ × ۱۶۰۰"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 18,
+    "fields": {
+      "product": 2,
+      "title": "فناوری",
+      "value": "PLS IPS"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 19,
+    "fields": {
+      "product": 2,
+      "title": "سخت‌افزار",
+      "value": ""
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 20,
+    "fields": {
+      "product": 2,
+      "title": "پردازنده",
+      "value": "Helio P35"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 21,
+    "fields": {
+      "product": 2,
+      "title": "حافظه",
+      "value": "۴ گیگابایت"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 22,
+    "fields": {
+      "product": 2,
+      "title": "فضای ذخیره",
+      "value": "۶۴ گیگابایت"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 23,
+    "fields": {
+      "product": 2,
+      "title": "دوربین",
+      "value": ""
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 24,
+    "fields": {
+      "product": 2,
+      "title": "دوربین اصلی",
+      "value": "۴۸ مگاپیکسل"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 25,
+    "fields": {
+      "product": 2,
+      "title": "دوربین جلو",
+      "value": "۸ مگاپیکسل"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 26,
+    "fields": {
+      "product": 2,
+      "title": "بدنه",
+      "value": ""
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 27,
+    "fields": {
+      "product": 2,
+      "title": "باتری",
+      "value": "۵۰۰۰ میلی‌آمپرساعت"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 28,
+    "fields": {
+      "product": 2,
+      "title": "وزن",
+      "value": "۲۰۵ گرم"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 29,
+    "fields": {
+      "product": 3,
+      "title": "بدنه",
+      "value": ""
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 30,
+    "fields": {
+      "product": 3,
+      "title": "جنس",
+      "value": "TPU"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 31,
+    "fields": {
+      "product": 3,
+      "title": "مناسب برای",
+      "value": "گلکسی A71"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 32,
+    "fields": {
+      "product": 4,
+      "title": "بدنه",
+      "value": ""
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 33,
+    "fields": {
+      "product": 4,
+      "title": "جنس",
+      "value": "TPU"
+    }
+  },
+  {
+    "model": "home.property",
+    "pk": 34,
+    "fields": {
+      "product": 4,
+      "title": "مناسب برای",
+      "value": "گلکسی A71"
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 1,
+    "fields": {
+      "product": 1,
+      "title": "صفحه",
+      "value": 4.6
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 2,
+    "fields": {
+      "product": 1,
+      "title": "دوربین",
+      "value": 4.3
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 3,
+    "fields": {
+      "product": 1,
+      "title": "باتری",
+      "value": 4.2
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 4,
+    "fields": {
+      "product": 1,
+      "title": "ارزش خرید",
+      "value": 4.0
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 5,
+    "fields": {
+      "product": 2,
+      "title": "صفحه",
+      "value": 3.6
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 6,
+    "fields": {
+      "product": 2,
+      "title": "دوربین",
+      "value": 3.7
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 7,
+    "fields": {
+      "product": 2,
+      "title": "باتری",
+      "value": 4.7
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 8,
+    "fields": {
+      "product": 2,
+      "title": "ارزش خرید",
+      "value": 4.4
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 9,
+    "fields": {
+      "product": 3,
+      "title": "کیفیت",
+      "value": 4.1
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 10,
+    "fields": {
+      "product": 3,
+      "title": "ارزش خرید",
+      "value": 4.5
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 11,
+    "fields": {
+      "product": 4,
+      "title": "کیفیت",
+      "value": 4.0
+    }
+  },
+  {
+    "model": "home.rating",
+    "pk": 12,
+    "fields": {
+      "product": 4,
+      "title": "ارزش خرید",
+      "value": 4.2
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 2,
+    "fields": {
+      "product": 1,
+      "title": "گوشی سامسونگ گلکسی A71 ظرفیت ۱۲۸ گیگابایت",
+      "price": 449,
+      "create_at": "2026-07-01",
+      "update_at": "2026-07-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 3,
+    "fields": {
+      "product": 1,
+      "title": "گوشی سامسونگ گلکسی A71 ظرفیت ۱۲۸ گیگابایت",
+      "price": 445,
+      "create_at": "2026-08-01",
+      "update_at": "2026-08-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 4,
+    "fields": {
+      "product": 1,
+      "title": "گوشی سامسونگ گلکسی A71 ظرفیت ۱۲۸ گیگابایت",
+      "price": 429,
+      "create_at": "2026-09-01",
+      "update_at": "2026-09-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 5,
+    "fields": {
+      "product": 1,
+      "title": "گوشی سامسونگ گلکسی A71 ظرفیت ۱۲۸ گیگابایت",
+      "price": 435,
+      "create_at": "2026-10-01",
+      "update_at": "2026-10-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 6,
+    "fields": {
+      "product": 1,
+      "title": "گوشی سامسونگ گلکسی A71 ظرفیت ۱۲۸ گیگابایت",
+      "price": 409,
+      "create_at": "2026-11-01",
+      "update_at": "2026-11-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 7,
+    "fields": {
+      "product": 1,
+      "title": "گوشی سامسونگ گلکسی A71 ظرفیت ۱۲۸ گیگابایت",
+      "price": 379,
+      "create_at": "2026-12-01",
+      "update_at": "2026-12-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 9,
+    "fields": {
+      "product": 2,
+      "title": "گوشی سامسونگ گلکسی A12 ظرفیت ۶۴ گیگابایت",
+      "price": 199,
+      "create_at": "2026-08-01",
+      "update_at": "2026-08-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 10,
+    "fields": {
+      "product": 2,
+      "title": "گوشی سامسونگ گلکسی A12 ظرفیت ۶۴ گیگابایت",
+      "price": 195,
+      "create_at": "2026-09-01",
+      "update_at": "2026-09-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 11,
+    "fields": {
+      "product": 2,
+      "title": "گوشی سامسونگ گلکسی A12 ظرفیت ۶۴ گیگابایت",
+      "price": 195,
+      "create_at": "2026-10-01",
+      "update_at": "2026-10-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 12,
+    "fields": {
+      "product": 2,
+      "title": "گوشی سامسونگ گلکسی A12 ظرفیت ۶۴ گیگابایت",
+      "price": 189,
+      "create_at": "2026-11-01",
+      "update_at": "2026-11-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 13,
+    "fields": {
+      "product": 2,
+      "title": "گوشی سامسونگ گلکسی A12 ظرفیت ۶۴ گیگابایت",
+      "price": 180,
+      "create_at": "2026-12-01",
+      "update_at": "2026-12-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 15,
+    "fields": {
+      "product": 3,
+      "title": "قاب شفاف گلکسی A71",
+      "price": 15,
+      "create_at": "2026-10-01",
+      "update_at": "2026-10-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 16,
+    "fields": {
+      "product": 3,
+      "title": "قاب شفاف گلکسی A71",
+      "price": 15,
+      "create_at": "2026-11-01",
+      "update_at": "2026-11-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 17,
+    "fields": {
+      "product": 3,
+      "title": "قاب شفاف گلکسی A71",
+      "price": 12,
+      "create_at": "2026-12-01",
+      "update_at": "2026-12-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 19,
+    "fields": {
+      "product": 4,
+      "title": "قاب کربنی گلکسی A71",
+      "price": 20,
+      "create_at": "2026-11-01",
+      "update_at": "2026-11-01"
+    }
+  },
+  {
+    "model": "home.price",
+    "pk": 20,
+    "fields": {
+      "product": 4,
+      "title": "قاب کربنی گلکسی A71",
+      "price": 18,
+      "create_at": "2026-12-01",
+      "update_at": "2026-12-01"
+    }
+  },
+  {
+    "model": "home.slider",
+    "pk": 1,
+    "fields": {
+      "name": "گلکسی A71",
+      "description": "دوربین ۶۴ مگاپیکسلی",
+      "image": "product_image/galaxy-a71-silver.jpg",
+      "product": 1
+    }
+  },
+  {
+    "model": "home.slider",
+    "pk": 2,
+    "fields": {
+      "name": "گلکسی A12",
+      "description": "باتری ۵۰۰۰ میلی‌آمپرساعتی",
+      "image": "product_main/galaxy-a12.jpg",
+      "product": 2
+    }
+  },
+  {
+    "model": "home.slider",
+    "pk": 3,
+    "fields": {
+      "name": "قاب شفاف",
+      "description": "مناسب گلکسی A71",
+      "image": "product_main/galaxy-a71-clear-case.jpg",
+      "product": 3
+    }
+  },
+  {
+    "model": "auth.user",
+    "fields": {
+      "username": "سارا",
+      "password": "!",
+      "date_joined": "2026-12-31T23:12:10Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "fields": {
+      "username": "رضا",
+      "password": "!",
+      "date_joined": "2026-12-31T23:12:10Z"
+    }
+  },
+  {
+    "model": "home.comment",
+    "pk": 1,
+    "fields": {
+      "user": [
+        "سارا"
+      ],
+      "product": 1,
+      "text": "صفحه‌نمایش خیلی خوبی دارد و باتری‌اش راحت یک روز کامل جواب می‌دهد.",
+      "score": 5,
+      "approved": true,
+      "create_at": "2026-12-29T12:00:00Z",
+      "update_at": "2026-12-29T12:00:00Z"
+    }
+  },
+  {
+    "model": "home.comment",
+    "pk": 2,
+    "fields": {
+      "user": [
+        "رضا"
+      ],
+      "product": 1,
+      "text": "دوربین در نور روز عالی است. کمی بزرگ است ولی سبک.",
+      "score": 4,
+      "approved": true,
+      "create_at": "2026-12-23T12:00:00Z",
+      "update_at": "2026-12-23T12:00:00Z"
+    }
+  }
+]

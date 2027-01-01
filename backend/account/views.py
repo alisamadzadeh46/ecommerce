@@ -37,7 +37,7 @@ class ListFavorite(ListAPIView):
 
     def get_queryset(self):
         return (super().get_queryset().filter(user=self.request.user, product__in=Product.objects.available())
-                .select_related('product'))
+                .select_related('product').prefetch_related('product__children'))
 
 
 class ListComment(ListAPIView):

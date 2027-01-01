@@ -6,12 +6,6 @@ from rest_framework import serializers
 from .models import Category, Comment, Images, Price, Product, Property, Rating, Slider
 
 
-class SliderSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Slider
-        fields = '__all__'
-
-
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
@@ -27,6 +21,8 @@ class ImageSerializer(serializers.ModelSerializer):
 class ProductSerializer(serializers.ModelSerializer):
     final_price = serializers.IntegerField(read_only=True)
     discount = serializers.IntegerField(read_only=True)
+    highest_price = serializers.IntegerField(read_only=True, help_text='Highest price of the last six months')
+    is_lowest_price = serializers.BooleanField(read_only=True, help_text='Lowest price of the last six months')
     detail = serializers.SerializerMethodField()
     is_favorite = serializers.SerializerMethodField()
 
@@ -34,8 +30,8 @@ class ProductSerializer(serializers.ModelSerializer):
         model = Product
         fields = [
             'id', 'category', 'title', 'keywords', 'description', 'image', 'price', 'offer', 'final_price',
-            'discount', 'amount', 'detail', 'slug', 'color', 'score', 'club', 'warranty', 'amazing',
-            'is_favorite', 'create_at', 'update_at',
+            'discount', 'highest_price', 'is_lowest_price', 'amount', 'detail', 'slug', 'color', 'score', 'club',
+            'warranty', 'amazing', 'is_favorite', 'create_at', 'update_at',
         ]
 
     def get_detail(self, product) -> str:
@@ -52,6 +48,14 @@ class ProductSerializer(serializers.ModelSerializer):
                 if user and user.is_authenticated else set()
             )
         return product.pk in context['favorite_ids']
+
+
+class SliderSerializer(serializers.ModelSerializer):
+    product = ProductSerializer(read_only=True, allow_null=True)
+
+    class Meta:
+        model = Slider
+        fields = ['id', 'name', 'description', 'image', 'product']
 
 
 class ProductDetailSerializer(serializers.Serializer):

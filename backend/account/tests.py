@@ -100,8 +100,10 @@ class AccountApiTest(APITestCase):
         self.assertEqual([item['text'] for item in self.client.get('/account/comments/').data], ['mine'])
 
     def test_addresses_are_private(self):
-        data = {'full_name': 'Ali', 'phone': '09121234567', 'city': 'Tehran', 'street': 'Azadi', 'postal_code': '12345'}
+        data = {'full_name': 'Ali', 'phone': '09121234567', 'city': 'Tehran', 'street': 'Azadi', 'postal_code': '1234567890'}
         self.assertEqual(self.client.post('/account/addresses/', {**data, 'phone': 'abc'}).status_code, 400)
+        wrong = self.client.post('/account/addresses/', {**data, 'postal_code': '1234'})
+        self.assertEqual(wrong.data['postal_code'], ['The postal code must have 10 digits.'])
         pk = self.client.post('/account/addresses/', data).data['id']
         url = f'/account/addresses/{pk}/'
         self.assertEqual(self.client.patch(url, {'city': 'Karaj'}).data['city'], 'Karaj')

@@ -11,7 +11,9 @@ def image_tag(obj):
 
 @admin.register(Slider)
 class SliderAdmin(admin.ModelAdmin):
-    list_display = ['name', image_tag]
+    list_display = ['name', 'product', image_tag]
+    list_select_related = ['product']
+    raw_id_fields = ['product']
     readonly_fields = [image_tag]
 
 

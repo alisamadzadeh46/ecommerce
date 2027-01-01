@@ -14,8 +14,12 @@ from .serializer import (
 
 
 class SliderList(ListAPIView):
-    queryset = Slider.objects.all()
+    """Banners of the first page of the app."""
+    queryset = Slider.objects.none()
     serializer_class = SliderSerializer
+
+    def get_queryset(self):
+        return Slider.objects.available().select_related('product').prefetch_related('product__children')
 
 
 class CategoryList(ListAPIView):
@@ -25,8 +29,17 @@ class CategoryList(ListAPIView):
 
 class ProductList(ListAPIView):
     """Products of the first page of the app."""
-    queryset = Product.objects.available().filter(amazing=True)
+    queryset = Product.objects.available().filter(amazing=True).with_prices()
     serializer_class = ProductSerializer
+
+
+class CheaperProduct(ListAPIView):
+    """Products in stock that got cheaper in the last six months."""
+    queryset = Product.objects.none()
+    serializer_class = ProductSerializer
+
+    def get_queryset(self):
+        return Product.objects.available().cheaper()[:20]
 
 
 class CategoryDetail(ListAPIView):
@@ -36,7 +49,8 @@ class CategoryDetail(ListAPIView):
 
     def get_queryset(self):
         category = get_object_or_404(Category, pk=self.kwargs['pk'], status='True')
-        return Product.objects.available().filter(category__in=category.get_descendants(include_self=True))
+        categories = category.get_descendants(include_self=True)
+        return Product.objects.available().filter(category__in=categories).with_prices()
 
 
 class ComparisonProduct(CategoryDetail):
@@ -50,13 +64,13 @@ class SearchProduct(ListAPIView):
 
     def get_queryset(self):
         text = self.request.query_params.get('q', '').strip()[:100]
-        return Product.objects.available().search(text)[:50] if text else Product.objects.none()
+        return Product.objects.available().search(text).with_prices()[:50] if text else Product.objects.none()
 
 
 class DetailProduct(APIView):
     @extend_schema(responses=ProductDetailSerializer)
     def get(self, request, pk):
-        product = get_object_or_404(Product.objects.available(), pk=pk)
+        product = get_object_or_404(Product.objects.available().with_prices(), pk=pk)
         data = {'Product': [product], 'Images': product.images_set.all()}
         return Response(ProductDetailSerializer(data, context={'request': request}).data)
 

@@ -1,7 +1,10 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Avg
+from django.utils import timezone
 from django.utils.html import format_html
 from mptt.models import MPTTModel, TreeForeignKey
 
@@ -10,20 +13,12 @@ STATUS = (
     ('False', 'False'),
 )
 
+# The app compares the price of a product with its prices of the last six months
+PRICE_PERIOD = timedelta(days=183)
+
 
 def thumbnail(image):
     return format_html('<img src="{}" height="50"/>', image.url) if image else '-'
-
-
-class Slider(models.Model):
-    name = models.CharField(max_length=200, verbose_name='name')
-    image = models.ImageField(verbose_name='image', upload_to='slider_main')
-
-    class Meta:
-        ordering = ['id']
-
-    def __str__(self):
-        return self.name
 
 
 class Category(MPTTModel):
@@ -57,6 +52,19 @@ class ProductQuerySet(models.QuerySet):
             query &= (models.Q(title__icontains=word) | models.Q(keywords__icontains=word)
                       | models.Q(description__icontains=word))
         return self.filter(query)
+
+    def with_prices(self):
+        """Reads the price history of all products at once."""
+        return self.prefetch_related('children')
+
+    def cheaper(self):
+        """Products in stock whose last price change was a drop, with the biggest drop first."""
+        start = timezone.localdate() - PRICE_PERIOD
+        changed = self.filter(amount__gt=0, children__create_at__gte=start).distinct().with_prices()
+        return sorted(
+            (product for product in changed if product.got_cheaper),
+            key=lambda product: product.final_price / product.highest_price,
+        )
 
 
 class Product(models.Model):
@@ -99,6 +107,30 @@ class Product(models.Model):
         """Discount in percent."""
         return round((self.price - self.final_price) * 100 / self.price) if self.price else 0
 
+    @property
+    def recent_prices(self):
+        """Prices of the last six months, from the oldest to the newest."""
+        start = timezone.localdate() - PRICE_PERIOD
+        history = list(self.children.all())
+        before = [point.price for point in history if point.create_at < start]
+        # The period begins with the price that was valid on its first day
+        return before[-1:] + [point.price for point in history if point.create_at >= start]
+
+    @property
+    def highest_price(self):
+        """Highest price of the last six months."""
+        return max([*self.recent_prices, self.final_price])
+
+    @property
+    def is_lowest_price(self):
+        """True when the product was never cheaper in the last six months, and was more expensive once."""
+        return self.final_price <= min([*self.recent_prices, self.final_price]) < self.highest_price
+
+    @property
+    def got_cheaper(self):
+        prices = self.recent_prices
+        return len(prices) > 1 and prices[-1] < prices[-2]
+
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
         # Every price change becomes a point on the price chart
@@ -110,6 +142,33 @@ class Product(models.Model):
         average = self.comments.filter(approved=True).aggregate(value=Avg('score'))['value']
         self.score = round(average or 0, 1)
         Product.objects.filter(pk=self.pk).update(score=self.score)
+
+
+class SliderQuerySet(models.QuerySet):
+    def available(self):
+        """Banners without a product, and banners of products that shoppers may see."""
+        return self.filter(models.Q(product=None) | models.Q(product__in=Product.objects.available()))
+
+
+class Slider(models.Model):
+    """A banner on the first page of the app."""
+    name = models.CharField(max_length=200, verbose_name='name')
+    description = models.CharField(max_length=200, blank=True, default='', verbose_name='description')
+    image = models.ImageField(
+        verbose_name='image', upload_to='slider_main', help_text='A photo with a white background looks best',
+    )
+    product = models.ForeignKey(
+        Product, null=True, blank=True, on_delete=models.CASCADE, verbose_name='product',
+        help_text='The banner shows the price of this product and opens its page',
+    )
+
+    objects = SliderQuerySet.as_manager()
+
+    class Meta:
+        ordering = ['id']
+
+    def __str__(self):
+        return self.name
 
 
 class Images(models.Model):

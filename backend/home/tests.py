@@ -1,11 +1,15 @@
 import tempfile
+from datetime import timedelta
+from io import StringIO
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import TestCase, override_settings
+from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from .models import Category, Comment, Product
+from .models import Category, Comment, Price, Product, Slider
 
 GIF = (b'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00'
        b'\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;')
@@ -24,6 +28,14 @@ def make_product(category, title='A71', **kwargs):
     return Product.objects.create(category=category, title=title, **{**values, **kwargs})
 
 
+def make_history(product, *changes):
+    """Changes are (days ago, price), from the oldest to the newest."""
+    product.children.all().delete()
+    for days, price in changes:
+        point = product.children.create(title=product.title, price=price)
+        Price.objects.filter(pk=point.pk).update(create_at=timezone.localdate() - timedelta(days=days))
+
+
 class ProductModelTest(TestCase):
     def setUp(self):
         self.category = make_category()
@@ -40,6 +52,18 @@ class ProductModelTest(TestCase):
         product.offer = 250
         product.save()
         self.assertEqual(list(product.children.values_list('price', flat=True)), [300, 250])
+
+    def test_price_is_compared_with_the_last_six_months(self):
+        product = make_product(self.category)
+        self.assertEqual((product.highest_price, product.is_lowest_price, product.got_cheaper), (300, False, False))
+        # 500 is too old, but 380 was still the price when the six months began
+        make_history(product, (400, 500), (300, 380), (100, 320), (10, 300))
+        self.assertEqual(product.recent_prices, [380, 320, 300])
+        self.assertEqual((product.highest_price, product.is_lowest_price, product.got_cheaper), (380, True, True))
+        make_history(product, (100, 280), (50, 350), (10, 300))
+        self.assertEqual((product.highest_price, product.is_lowest_price, product.got_cheaper), (350, False, True))
+        make_history(product, (100, 280), (10, 300))
+        self.assertEqual((product.highest_price, product.is_lowest_price, product.got_cheaper), (300, False, False))
 
     def test_score_follows_approved_comments(self):
         product = make_product(self.category)
@@ -79,6 +103,34 @@ class CatalogApiTest(APITestCase):
     def test_parent_category_contains_products_of_children(self):
         self.assertEqual(self.titles(f'/home/categorydetail/{self.root.pk}/'), ['A71'])
 
+    def test_cheaper_products(self):
+        small = make_product(self.category, 'Small drop')
+        sold_out = make_product(self.category, 'Sold out', amount=0)
+        expensive = make_product(self.category, 'Expensive')
+        for product in (self.product, self.hidden, sold_out):
+            make_history(product, (60, 600), (5, 300))
+        make_history(small, (60, 330), (5, 300))
+        make_history(expensive, (60, 200), (5, 300))
+        self.assertEqual(self.titles('/home/cheaper/'), ['A71', 'Small drop'])
+        data = self.client.get('/home/cheaper/').data[0]
+        self.assertEqual((data['final_price'], data['highest_price'], data['is_lowest_price']), (300, 600, True))
+
+    def test_price_history_is_read_once(self):
+        with self.assertNumQueries(2):
+            self.client.get('/home/product/')
+        for number in range(3):
+            make_product(self.category, f'Phone {number}', amazing=True)
+        with self.assertNumQueries(2):
+            self.client.get('/home/product/')
+
+    def test_banners(self):
+        Slider.objects.create(name='Sale', image='slider_main/x.jpg')
+        Slider.objects.create(name='New phone', description='64 MP', image='slider_main/x.jpg', product=self.product)
+        Slider.objects.create(name='Hidden', image='slider_main/x.jpg', product=self.hidden)
+        sale, phone = self.client.get('/home/').data
+        self.assertEqual((sale['name'], sale['product']), ('Sale', None))
+        self.assertEqual((phone['description'], phone['product']['final_price']), ('64 MP', 300))
+
     def test_search_needs_every_word(self):
         self.assertEqual(self.titles('/home/search/?q=a71 samsung'), ['A71'])
         self.assertEqual(self.titles('/home/search/?q=a71 nokia'), [])
@@ -113,17 +165,40 @@ class CatalogApiTest(APITestCase):
         self.assertEqual(Comment.objects.count(), 1)
 
 
-class DemoFixtureTest(APITestCase):
-    fixtures = ['demo.json']
-
-    def test_first_page_of_the_app(self):
-        self.assertEqual(len(self.client.get('/home/').data), 3)
-        self.assertEqual(len(self.client.get('/home/category/').data), 9)
+class DemoDataTest(APITestCase):
+    def check(self, category, review):
         products = self.client.get('/home/product/').data
         self.assertEqual(len(products), 4)
         for product in products:
             history = self.client.get(f'/home/price/?id={product["id"]}').data
             self.assertEqual(history[-1]['price'], product['final_price'])
+        self.assertEqual([slider['product']['is_lowest_price'] for slider in self.client.get('/home/').data], [True] * 3)
+        self.assertEqual(len(self.client.get('/home/cheaper/').data), 3)
+        categories = self.client.get('/home/category/').data
+        self.assertEqual((len(categories), categories[0]['title']), (9, category))
+        self.assertEqual(len(self.titles_of_phones()), 2)
+        self.assertEqual(self.client.get('/home/product/1/comments/').data[0]['username'], review)
+        self.assertEqual(self.client.get('/home/product/1/').data['Product'][0]['score'], 4.5)
+
+    def titles_of_phones(self):
+        return [product['title'] for product in self.client.get('/home/categorydetail/8/').data]
+
+    def test_both_languages(self):
+        call_command('load_demo', stdout=StringIO())
+        self.check('Digital', 'Sara')
+        # The other language replaces the same records
+        call_command('load_demo', language='fa', stdout=StringIO())
+        self.check('دیجیتال', 'سارا')
+        self.assertEqual(Product.objects.count(), 4)
+
+    def test_price_changes_stay_recent(self):
+        call_command('load_demo', stdout=StringIO())
+        newest = Price.objects.order_by('-create_at')[0]
+        self.assertEqual(timezone.localdate() - newest.create_at, timedelta(days=31))
+
+    def test_fixture(self):
+        call_command('loaddata', 'demo', verbosity=0)
+        self.assertEqual(Product.objects.count(), 4)
 
 
 @override_settings(STORAGES={

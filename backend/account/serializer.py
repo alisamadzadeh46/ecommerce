@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.core.validators import RegexValidator
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from home.serializer import ProductSerializer
@@ -16,7 +17,7 @@ class UserSerializer(serializers.ModelSerializer):
     def validate_email(self, email):
         others = get_user_model().objects.exclude(pk=self.instance.pk)
         if email and others.filter(email__iexact=email).exists():
-            raise serializers.ValidationError('This email is used by another account.')
+            raise serializers.ValidationError(_('This email is used by another account.'))
         return email
 
 
@@ -30,7 +31,9 @@ class FavoriteSerializer(serializers.ModelSerializer):
 
 class AddressSerializer(serializers.ModelSerializer):
     phone = serializers.CharField(
-        max_length=20, validators=[RegexValidator(r'^\+?[0-9]{8,15}$', 'Enter a valid phone number.')])
+        max_length=20, validators=[RegexValidator(r'^\+?[0-9]{8,15}$', _('Enter a valid phone number.'))])
+    postal_code = serializers.CharField(
+        validators=[RegexValidator(r'^[0-9]{10}$', _('The postal code must have 10 digits.'))])
 
     class Meta:
         model = Address

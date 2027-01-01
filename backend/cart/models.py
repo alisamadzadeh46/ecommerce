@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models, transaction
 from django.db.models import F
+from django.utils.translation import gettext as _
 
 from home.models import Product
 
@@ -59,7 +60,7 @@ class Order(models.Model):
     def from_cart(cls, user, address):
         rows = list(Cart.objects.select_for_update().filter(user=user))
         if not rows:
-            raise CartError('Your cart is empty.')
+            raise CartError(_('Your cart is empty.'))
         products = {
             product.pk: product for product in
             Product.objects.select_for_update().filter(pk__in=[row.product_id for row in rows]).order_by('pk')
@@ -72,9 +73,11 @@ class Order(models.Model):
         for row in rows:
             product = products[row.product_id]
             if product.pk not in visible:
-                raise CartError(f'{product.title} is no longer available.')
+                raise CartError(_('%(product)s is no longer available.') % {'product': product.title})
             if product.amount < row.count:
-                raise CartError(f'Only {product.amount} of {product.title} left in stock.')
+                raise CartError(_('Only %(count)d of %(product)s left in stock.') % {
+                    'count': product.amount, 'product': product.title,
+                })
             Product.objects.filter(pk=product.pk).update(amount=F('amount') - row.count)
             order.items.create(product=product, title=product.title, price=product.final_price, count=row.count)
             order.total_price += product.final_price * row.count
