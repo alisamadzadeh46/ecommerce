@@ -45,6 +45,8 @@ data class PasswordRequest(
 @Serializable
 data class Favorite(val id: Int, val product: Product)
 
+private const val POSTAL_CODE_LENGTH = 10
+
 @Serializable
 data class Address(
     val id: Int = 0,
@@ -56,4 +58,5 @@ data class Address(
 ) {
     val isComplete: Boolean
         get() = listOf(fullName, phone, city, street, postalCode).all { it.isNotBlank() }
+    val hasValidPostalCode: Boolean get() = postalCode.length == POSTAL_CODE_LENGTH
 }

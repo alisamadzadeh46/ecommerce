@@ -4,26 +4,23 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
+/** Shows which page is open. The dot of the open page is wider. */
 @Composable
 fun PagerDots(state: PagerState, modifier: Modifier = Modifier) {
     if (state.pageCount < 2) return
-    Row(
-        // Dark background, because the photos under the dots are light or dark
-        modifier.background(Color.Black.copy(alpha = 0.45f), CircleShape).padding(6.dp),
-        Arrangement.spacedBy(6.dp),
-    ) {
+    Row(modifier, Arrangement.spacedBy(6.dp)) {
         repeat(state.pageCount) { page ->
-            val alpha = if (page == state.currentPage) 1f else 0.45f
-            Box(Modifier.size(7.dp).background(Color.White.copy(alpha = alpha), CircleShape))
+            val selected = page == state.currentPage
+            val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+            Box(Modifier.size(if (selected) 20.dp else 6.dp, 6.dp).background(color, CircleShape))
         }
     }
 }

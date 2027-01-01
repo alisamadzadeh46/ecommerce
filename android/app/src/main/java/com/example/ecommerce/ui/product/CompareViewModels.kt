@@ -3,7 +3,6 @@ package com.example.ecommerce.ui.product
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.toRoute
 import com.example.ecommerce.data.model.Product
-import com.example.ecommerce.data.model.Property
 import com.example.ecommerce.data.remote.apiCall
 import com.example.ecommerce.data.repository.CatalogRepository
 import com.example.ecommerce.ui.common.LoadViewModel
@@ -12,6 +11,8 @@ import com.example.ecommerce.ui.navigation.CompareRoute
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 class ComparePickerViewModel(
     savedStateHandle: SavedStateHandle,
@@ -30,21 +31,7 @@ class ComparePickerViewModel(
     }
 }
 
-/** One line of the comparison. A null value means the product does not have the property. */
-data class ComparedProperty(val title: String, val first: String?, val second: String?)
-
-data class Comparison(val first: Product, val second: Product, val properties: List<ComparedProperty>)
-
-/** Puts the properties with the same title next to each other. Headings are left out. */
-fun compareProperties(first: List<Property>, second: List<Property>): List<ComparedProperty> {
-    fun List<Property>.values() = filter { it.value.isNotBlank() }
-        .groupBy({ it.title.trim() }, { it.value })
-        .mapValues { (_, values) -> values.joinToString("\n") }
-
-    val firstValues = first.values()
-    val secondValues = second.values()
-    return (firstValues.keys + secondValues.keys).map { ComparedProperty(it, firstValues[it], secondValues[it]) }
-}
+data class Comparison(val first: Product, val second: Product, val groups: List<ComparedGroup>)
 
 class CompareViewModel(
     savedStateHandle: SavedStateHandle,

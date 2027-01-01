@@ -1,8 +1,11 @@
 package com.example.ecommerce.di
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.example.ecommerce.BuildConfig
+import com.example.ecommerce.data.local.AppearanceStore
 import com.example.ecommerce.data.local.SessionStore
 import com.example.ecommerce.data.remote.createApiService
 import com.example.ecommerce.data.repository.AccountRepository
@@ -10,9 +13,11 @@ import com.example.ecommerce.data.repository.CartRepository
 import com.example.ecommerce.data.repository.CatalogRepository
 import com.example.ecommerce.ui.account.AddressEditViewModel
 import com.example.ecommerce.ui.account.AddressesViewModel
+import com.example.ecommerce.ui.account.AppearanceViewModel
 import com.example.ecommerce.ui.account.FavoritesViewModel
 import com.example.ecommerce.ui.account.LoginViewModel
 import com.example.ecommerce.ui.account.MyCommentsViewModel
+import com.example.ecommerce.ui.account.PasswordViewModel
 import com.example.ecommerce.ui.account.ProfileEditViewModel
 import com.example.ecommerce.ui.account.ProfileViewModel
 import com.example.ecommerce.ui.account.RegisterViewModel
@@ -35,16 +40,20 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
+import org.koin.core.scope.Scope
 import org.koin.dsl.module
 
 val BASE_URL = named("baseUrl")
 
+private fun Scope.dataStore(name: String): DataStore<Preferences> {
+    val context = androidContext()
+    return PreferenceDataStoreFactory.create { context.preferencesDataStoreFile(name) }
+}
+
 val appModule = module {
     single(BASE_URL) { BuildConfig.BASE_URL }
-    single {
-        val context = androidContext()
-        SessionStore(PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("session") })
-    }
+    single { SessionStore(dataStore("session")) }
+    single { AppearanceStore(dataStore("appearance")) }
     single { createApiService(get(BASE_URL), get()) }
 
     singleOf(::CatalogRepository)
@@ -70,6 +79,8 @@ val appModule = module {
     viewModelOf(::RegisterViewModel)
     viewModelOf(::ProfileViewModel)
     viewModelOf(::ProfileEditViewModel)
+    viewModelOf(::PasswordViewModel)
+    viewModelOf(::AppearanceViewModel)
     viewModelOf(::FavoritesViewModel)
     viewModelOf(::MyCommentsViewModel)
     viewModelOf(::AddressesViewModel)

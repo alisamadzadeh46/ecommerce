@@ -12,10 +12,9 @@ import kotlinx.coroutines.coroutineScope
 data class HomeContent(
     val sliders: List<Slider>,
     val categories: List<Category>,
+    val cheaper: List<Product>,
     val products: List<Product>,
-) {
-    val offers: List<Product> = products.filter { it.discount > 0 }
-}
+)
 
 class HomeViewModel(private val repository: CatalogRepository) : LoadViewModel<HomeContent>() {
 
@@ -27,10 +26,12 @@ class HomeViewModel(private val repository: CatalogRepository) : LoadViewModel<H
         coroutineScope {
             val sliders = async { repository.sliders() }
             val categories = async { repository.categories() }
+            val cheaper = async { repository.cheaperProducts() }
             val products = async { repository.amazingProducts() }
             HomeContent(
                 sliders = sliders.await().getOrThrow(),
                 categories = categories.await().getOrThrow().filter { it.parent == null },
+                cheaper = cheaper.await().getOrThrow(),
                 products = products.await().getOrThrow(),
             )
         }

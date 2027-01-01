@@ -20,6 +20,8 @@ class CatalogRepository(private val api: ApiService) {
 
     suspend fun amazingProducts(): Result<List<Product>> = apiCall { api.amazingProducts() }
 
+    suspend fun cheaperProducts(): Result<List<Product>> = apiCall { api.cheaperProducts() }
+
     suspend fun categoryProducts(categoryId: Int): Result<List<Product>> = apiCall { api.categoryProducts(categoryId) }
 
     suspend fun comparableProducts(product: Product): Result<List<Product>> =

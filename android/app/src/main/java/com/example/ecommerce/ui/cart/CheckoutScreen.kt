@@ -3,17 +3,11 @@ package com.example.ecommerce.ui.cart
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,19 +16,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ecommerce.R
-import com.example.ecommerce.data.model.Address
 import com.example.ecommerce.ui.common.AddressText
+import com.example.ecommerce.ui.common.AppButton
+import com.example.ecommerce.ui.common.AppCard
 import com.example.ecommerce.ui.common.AppScaffold
 import com.example.ecommerce.ui.common.BottomAction
-import com.example.ecommerce.ui.common.BusyButton
+import com.example.ecommerce.ui.common.ButtonTone
+import com.example.ecommerce.ui.common.ChoiceCard
 import com.example.ecommerce.ui.common.LoadContent
 import com.example.ecommerce.ui.common.LoadOnResume
+import com.example.ecommerce.ui.common.PageList
 import com.example.ecommerce.ui.common.SectionTitle
 import org.koin.androidx.compose.koinViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 @Composable
 fun CheckoutScreen(
@@ -56,58 +53,61 @@ fun CheckoutScreen(
         viewModel = viewModel,
         bottomBar = {
             BottomAction {
-                BusyButton(
+                AppButton(
                     text = stringResource(R.string.place_order),
-                    busy = busy,
                     onClick = viewModel::order,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.weight(1f),
                     enabled = selectedId != null && !cart?.items.isNullOrEmpty(),
+                    busy = busy,
                 )
             }
         },
     ) { padding ->
         LoadContent(viewModel, Modifier.padding(padding)) { addresses ->
-            LazyColumn(Modifier.fillMaxSize()) {
-                item { SectionTitle(stringResource(R.string.delivery_address), Modifier.padding(16.dp)) }
+            val newAddress = stringResource(R.string.add_address)
+            PageList {
+                item {
+                    SectionTitle(
+                        stringResource(R.string.delivery_address),
+                        link = newAddress.takeIf { addresses.isNotEmpty() },
+                        onLink = onAddAddress,
+                    )
+                }
+                if (addresses.isEmpty()) {
+                    item { AppButton(newAddress, onAddAddress, Modifier.fillMaxWidth(), tone = ButtonTone.SOFT) }
+                }
                 items(addresses, key = { it.id }) { address ->
-                    AddressOption(address, address.id == selectedId, onClick = { viewModel.select(address) })
+                    ChoiceCard(address.id == selectedId, onClick = { viewModel.select(address) }) {
+                        AddressText(address.fullName, address.phone, address.city, address.street, address.postalCode)
+                    }
                 }
                 item {
-                    OutlinedButton(onAddAddress, Modifier.fillMaxWidth().padding(16.dp)) {
-                        Icon(painterResource(R.drawable.ic_add), contentDescription = null)
-                        Text(stringResource(R.string.add_address), Modifier.padding(start = 8.dp))
-                    }
-                    HorizontalDivider()
+                    SectionTitle(stringResource(R.string.payment))
+                    PaymentCard()
                 }
-                item {
-                    Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
-                        SectionTitle(stringResource(R.string.payment))
-                        Text(stringResource(R.string.cash_on_delivery))
-                        Text(
-                            stringResource(R.string.cash_on_delivery_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    HorizontalDivider()
-                }
-                cart?.let { item { CartSummary(it, Modifier.padding(16.dp)) } }
+                cart?.let { item { CartSummary(it, Modifier.padding(top = 8.dp)) } }
             }
         }
     }
 }
 
 @Composable
-private fun AddressOption(address: Address, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .selectable(selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        Arrangement.spacedBy(16.dp),
-        Alignment.CenterVertically,
-    ) {
-        RadioButton(selected, onClick = null)
-        AddressText(address.fullName, address.phone, address.city, address.street, address.postalCode)
+private fun PaymentCard() {
+    AppCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                painterResource(R.drawable.ic_cash),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.cash_on_delivery), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringResource(R.string.cash_on_delivery_note),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
     }
 }

@@ -46,6 +46,9 @@ interface ApiService {
     @GET("home/product/")
     suspend fun amazingProducts(): List<Product>
 
+    @GET("home/cheaper/")
+    suspend fun cheaperProducts(): List<Product>
+
     @GET("home/categorydetail/{id}/")
     suspend fun categoryProducts(@Path("id") categoryId: Int): List<Product>
 

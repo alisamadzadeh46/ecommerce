@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.product
 
+import androidx.compose.foundation.lazy.items
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
@@ -22,6 +23,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -31,6 +33,7 @@ data class ProductContent(
     val images: List<ProductImage>,
     val ratings: List<Rating>,
     val comments: List<Comment>,
+    val prices: PriceHistory,
 ) {
     /** The main photo and the photos of the gallery. */
     val photos: List<String> = listOf(product.image) + images.map { it.image }
@@ -65,12 +68,14 @@ class ProductViewModel(
             val detail = async { catalogRepository.product(productId) }
             val ratings = async { catalogRepository.ratings(productId) }
             val comments = async { catalogRepository.comments(productId) }
+            val prices = async { catalogRepository.prices(productId) }
             val (products, images) = detail.await().getOrThrow()
             ProductContent(
                 product = products.first(),
                 images = images,
                 ratings = ratings.await().getOrThrow(),
                 comments = comments.await().getOrThrow(),
+                prices = PriceHistory(prices.await().getOrThrow()),
             )
         }
     }

@@ -24,6 +24,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object LoginRoute
 @Serializable data object RegisterRoute
 @Serializable data object ProfileEditRoute
+@Serializable data object PasswordRoute
+@Serializable data object AppearanceRoute
 @Serializable data object FavoritesRoute
 @Serializable data object MyCommentsRoute
 @Serializable data object AddressesRoute

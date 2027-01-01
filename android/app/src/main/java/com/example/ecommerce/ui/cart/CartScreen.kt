@@ -1,15 +1,10 @@
 package com.example.ecommerce.ui.cart
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,25 +12,34 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ecommerce.R
 import com.example.ecommerce.data.model.Cart
 import com.example.ecommerce.data.model.CartItem
+import com.example.ecommerce.data.model.Product
+import com.example.ecommerce.ui.common.AppButton
+import com.example.ecommerce.ui.common.AppCard
 import com.example.ecommerce.ui.common.AppScaffold
+import com.example.ecommerce.ui.common.BottomAction
 import com.example.ecommerce.ui.common.LabelRow
 import com.example.ecommerce.ui.common.MessageBox
 import com.example.ecommerce.ui.common.OldPrice
-import com.example.ecommerce.ui.common.ProductPhoto
+import com.example.ecommerce.ui.common.PageList
+import com.example.ecommerce.ui.common.Price
+import com.example.ecommerce.ui.common.ProductRow
 import com.example.ecommerce.ui.common.QuantityStepper
 import com.example.ecommerce.ui.common.StateContent
-import com.example.ecommerce.ui.common.toDiscount
-import com.example.ecommerce.ui.common.toPrice
+import com.example.ecommerce.ui.common.TotalRow
+import com.example.ecommerce.ui.common.dataOrNull
+import com.example.ecommerce.ui.common.priceString
+import com.example.ecommerce.ui.theme.appColors
 import org.koin.androidx.compose.koinViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 @Composable
 fun CartScreen(
@@ -51,26 +55,49 @@ fun CartScreen(
         viewModel.refresh()
         onPauseOrDispose { }
     }
-    AppScaffold(stringResource(R.string.cart), viewModel = viewModel) { padding ->
+    val hasItems = (page as? CartPage.SignedIn)?.cart?.dataOrNull?.items?.isNotEmpty() == true
+    AppScaffold(
+        title = stringResource(R.string.cart),
+        viewModel = viewModel,
+        bottomBar = {
+            if (hasItems) {
+                BottomAction {
+                    AppButton(stringResource(R.string.checkout), onCheckout, Modifier.weight(1f), enabled = !busy)
+                }
+            }
+        },
+    ) { padding ->
+        val content = Modifier.padding(padding)
         when (val current = page) {
             CartPage.SignedOut -> MessageBox(
-                text = stringResource(R.string.cart_signed_out),
+                title = stringResource(R.string.cart_signed_out),
                 icon = R.drawable.ic_cart,
-                modifier = Modifier.padding(padding),
+                modifier = content,
                 button = stringResource(R.string.login),
                 onClick = onLogin,
             )
-            is CartPage.SignedIn -> StateContent(current.cart, viewModel::refresh, Modifier.padding(padding)) { cart ->
+            is CartPage.SignedIn -> StateContent(current.cart, viewModel::refresh, content) { cart ->
                 if (cart.items.isEmpty()) {
                     MessageBox(
-                        text = stringResource(R.string.cart_empty),
+                        title = stringResource(R.string.cart_empty),
                         icon = R.drawable.ic_cart,
-                        modifier = Modifier.padding(padding),
+                        modifier = content,
+                        text = stringResource(R.string.cart_empty_note),
                         button = stringResource(R.string.start_shopping),
                         onClick = onShop,
                     )
                 } else {
-                    CartContent(cart, busy, viewModel::setCount, onProduct, onCheckout, Modifier.padding(padding))
+                    PageList(content) {
+                        items(cart.items, key = { it.id }) { item ->
+                            CartCard(
+                                item = item,
+                                busy = busy,
+                                onCount = { viewModel.setCount(item, it) },
+                                onClick = { onProduct(item.product.id) },
+                            )
+                        }
+                        item { CartSummary(cart) }
+                    }
                 }
             }
         }
@@ -78,71 +105,56 @@ fun CartScreen(
 }
 
 @Composable
-private fun CartContent(
-    cart: Cart,
-    busy: Boolean,
-    onCount: (CartItem, Int) -> Unit,
-    onProduct: (Int) -> Unit,
-    onCheckout: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier) {
-        LazyColumn(Modifier.weight(1f)) {
-            items(cart.items, key = { it.id }) { item ->
-                CartRow(item, busy, onCount = { onCount(item, it) }, onClick = { onProduct(item.product.id) })
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+private fun CartCard(item: CartItem, busy: Boolean, onCount: (Int) -> Unit, onClick: () -> Unit) {
+    val product = item.product
+    val oldPrice = product.price * item.count
+    val saving = oldPrice - item.totalPrice
+    AppCard(onClick = onClick) {
+        ProductRow(product) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Price(item.totalPrice)
+                if (saving > 0) OldPrice(oldPrice)
             }
+            if (item.count > product.amount) StockWarning(product)
         }
-        HorizontalDivider()
-        Column(Modifier.padding(16.dp)) {
-            CartSummary(cart)
-            Button(onCheckout, Modifier.fillMaxWidth().padding(top = 12.dp), enabled = !busy) {
-                Text(stringResource(R.string.checkout))
+        Row(
+            Modifier.fillMaxWidth(),
+            Arrangement.spacedBy(12.dp),
+            Alignment.CenterVertically,
+        ) {
+            QuantityStepper(item.count, product.amount, enabled = !busy, onChange = onCount)
+            if (saving > 0) {
+                Text(
+                    stringResource(R.string.you_save, priceString(saving)),
+                    Modifier.weight(1f),
+                    color = MaterialTheme.appColors.onDealContainer,
+                    textAlign = TextAlign.End,
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
         }
     }
+}
+
+@Composable
+private fun StockWarning(product: Product) {
+    Text(
+        text = if (product.inStock) {
+            stringResource(R.string.only_left, product.amount)
+        } else {
+            stringResource(R.string.out_of_stock)
+        },
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.labelMedium,
+    )
 }
 
 @Composable
 fun CartSummary(cart: Cart, modifier: Modifier = Modifier) {
-    Column(modifier) {
-        LabelRow(stringResource(R.string.items_price, cart.count), cart.price.toPrice())
-        if (cart.discount > 0) LabelRow(stringResource(R.string.discount), cart.discount.toDiscount())
-        LabelRow(stringResource(R.string.total), cart.totalPrice.toPrice(), strong = true)
-    }
-}
-
-@Composable
-private fun CartRow(item: CartItem, busy: Boolean, onCount: (Int) -> Unit, onClick: () -> Unit) {
-    val product = item.product
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(16.dp), Arrangement.spacedBy(16.dp)) {
-        ProductPhoto(product.image, Modifier.size(96.dp).clip(MaterialTheme.shapes.medium))
-        Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
-            Text(
-                product.title,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(product.color, style = MaterialTheme.typography.bodySmall)
-            if (item.count > product.amount) {
-                Text(
-                    text = if (product.inStock) {
-                        stringResource(R.string.only_left, product.amount)
-                    } else {
-                        stringResource(R.string.out_of_stock)
-                    },
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                QuantityStepper(item.count, product.amount, enabled = !busy, onChange = onCount)
-                Column(horizontalAlignment = Alignment.End) {
-                    if (product.discount > 0) OldPrice(product.price * item.count)
-                    Text(item.totalPrice.toPrice(), style = MaterialTheme.typography.titleMedium)
-                }
-            }
-        }
+    AppCard(modifier) {
+        LabelRow(pluralStringResource(R.plurals.items_price, cart.count, cart.count), priceString(cart.price))
+        if (cart.discount > 0) LabelRow(stringResource(R.string.discount), priceString(cart.discount))
+        HorizontalDivider()
+        TotalRow(cart.totalPrice)
     }
 }

@@ -1,13 +1,10 @@
 package com.example.ecommerce.ui.account
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +18,7 @@ import com.example.ecommerce.R
 import com.example.ecommerce.data.model.Address
 import com.example.ecommerce.data.repository.AccountRepository
 import com.example.ecommerce.ui.common.AddressText
+import com.example.ecommerce.ui.common.AppCard
 import com.example.ecommerce.ui.common.AppIconButton
 import com.example.ecommerce.ui.common.AppScaffold
 import com.example.ecommerce.ui.common.ConfirmDialog
@@ -28,7 +26,9 @@ import com.example.ecommerce.ui.common.LoadContent
 import com.example.ecommerce.ui.common.LoadOnResume
 import com.example.ecommerce.ui.common.LoadViewModel
 import com.example.ecommerce.ui.common.MessageBox
+import com.example.ecommerce.ui.common.PageList
 import org.koin.androidx.compose.koinViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class AddressesViewModel(private val repository: AccountRepository) : LoadViewModel<List<Address>>() {
 
@@ -47,21 +47,22 @@ fun AddressesScreen(onBack: () -> Unit, onAddress: (Int) -> Unit, viewModel: Add
         title = stringResource(R.string.addresses),
         onBack = onBack,
         viewModel = viewModel,
-        actions = { AppIconButton(R.drawable.ic_add, stringResource(R.string.add_address), onClick = { onAddress(0) }) },
+        actions = {
+            AppIconButton(R.drawable.ic_add, stringResource(R.string.add_address), onClick = { onAddress(0) })
+        },
     ) { padding ->
         LoadContent(viewModel, Modifier.padding(padding)) { addresses ->
             if (addresses.isEmpty()) {
                 MessageBox(
-                    text = stringResource(R.string.addresses_empty),
+                    title = stringResource(R.string.addresses_empty),
                     icon = R.drawable.ic_place,
                     button = stringResource(R.string.add_address),
                     onClick = { onAddress(0) },
                 )
             } else {
-                LazyColumn(Modifier.fillMaxSize()) {
+                PageList {
                     items(addresses, key = { it.id }) { address ->
-                        AddressRow(address, onEdit = { onAddress(address.id) }, onDelete = { deleting = address })
-                        HorizontalDivider()
+                        AddressCard(address, onEdit = { onAddress(address.id) }, onDelete = { deleting = address })
                     }
                 }
             }
@@ -78,19 +79,23 @@ fun AddressesScreen(onBack: () -> Unit, onAddress: (Int) -> Unit, viewModel: Add
 }
 
 @Composable
-private fun AddressRow(address: Address, onEdit: () -> Unit, onDelete: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onEdit).padding(start = 16.dp, top = 12.dp, end = 4.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AddressText(
-            address.fullName,
-            address.phone,
-            address.city,
-            address.street,
-            address.postalCode,
-            Modifier.weight(1f),
-        )
-        AppIconButton(R.drawable.ic_delete, stringResource(R.string.remove), onDelete)
+private fun AddressCard(address: Address, onEdit: () -> Unit, onDelete: () -> Unit) {
+    AppCard(onClick = onEdit, padding = PaddingValues(start = 16.dp, top = 12.dp, end = 4.dp, bottom = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AddressText(
+                address.fullName,
+                address.phone,
+                address.city,
+                address.street,
+                address.postalCode,
+                Modifier.weight(1f),
+            )
+            AppIconButton(
+                R.drawable.ic_delete,
+                stringResource(R.string.remove),
+                onDelete,
+                tint = MaterialTheme.colorScheme.error,
+            )
+        }
     }
 }

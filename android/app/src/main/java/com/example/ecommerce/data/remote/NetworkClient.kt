@@ -2,6 +2,9 @@ package com.example.ecommerce.data.remote
 
 import com.example.ecommerce.data.local.SessionStore
 import com.example.ecommerce.data.model.RefreshRequest
+import java.io.IOException
+import java.util.Locale
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import okhttp3.Authenticator
@@ -14,8 +17,6 @@ import okhttp3.Route
 import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import java.io.IOException
-import java.util.concurrent.TimeUnit
 
 val AppJson = Json {
     ignoreUnknownKeys = true
@@ -27,6 +28,13 @@ private const val AUTHORIZATION = "Authorization"
 private fun Request.withToken(token: String?): Request = newBuilder().apply {
     if (token == null) removeHeader(AUTHORIZATION) else header(AUTHORIZATION, "Bearer $token")
 }.build()
+
+/** Asks the server for messages in the language of the app. */
+class LanguageInterceptor : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response = chain.proceed(
+        chain.request().newBuilder().header("Accept-Language", Locale.getDefault().toLanguageTag()).build(),
+    )
+}
 
 /** Adds the access token of the signed in user to every request. */
 class AuthInterceptor(private val session: SessionStore) : Interceptor {
@@ -79,6 +87,7 @@ fun createApiService(baseUrl: String, session: SessionStore): ApiService {
     val plainClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
+        .addInterceptor(LanguageInterceptor())
         .build()
 
     fun service(client: OkHttpClient) = Retrofit.Builder()

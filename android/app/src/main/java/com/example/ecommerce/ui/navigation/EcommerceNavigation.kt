@@ -1,27 +1,19 @@
 package com.example.ecommerce.ui.navigation
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -30,12 +22,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.ecommerce.R
+import com.example.ecommerce.data.model.Category
 import com.example.ecommerce.ui.account.AddressEditScreen
 import com.example.ecommerce.ui.account.AddressesScreen
+import com.example.ecommerce.ui.account.AppearanceScreen
 import com.example.ecommerce.ui.account.FavoritesScreen
 import com.example.ecommerce.ui.account.LoginScreen
 import com.example.ecommerce.ui.account.MyCommentsScreen
+import com.example.ecommerce.ui.account.PasswordScreen
 import com.example.ecommerce.ui.account.ProfileEditScreen
 import com.example.ecommerce.ui.account.ProfileScreen
 import com.example.ecommerce.ui.account.RegisterScreen
@@ -43,6 +37,7 @@ import com.example.ecommerce.ui.cart.CartScreen
 import com.example.ecommerce.ui.cart.CheckoutScreen
 import com.example.ecommerce.ui.category.CategoriesScreen
 import com.example.ecommerce.ui.category.CategoryProductsScreen
+import com.example.ecommerce.ui.common.isWideWindow
 import com.example.ecommerce.ui.home.HomeScreen
 import com.example.ecommerce.ui.order.OrderScreen
 import com.example.ecommerce.ui.order.OrdersScreen
@@ -53,60 +48,31 @@ import com.example.ecommerce.ui.product.PriceChartScreen
 import com.example.ecommerce.ui.product.ProductScreen
 import com.example.ecommerce.ui.product.PropertiesScreen
 import com.example.ecommerce.ui.search.SearchScreen
-import org.koin.androidx.compose.koinViewModel
-
-private enum class Tab(val route: Any, @param:StringRes val title: Int, @param:DrawableRes val icon: Int) {
-    HOME(HomeRoute, R.string.home, R.drawable.ic_home),
-    CATEGORIES(CategoriesRoute, R.string.categories, R.drawable.ic_category),
-    CART(CartRoute, R.string.cart, R.drawable.ic_cart),
-    PROFILE(ProfileRoute, R.string.profile, R.drawable.ic_person),
-}
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 @Composable
-fun EcommerceNavigation(viewModel: MainViewModel = koinViewModel()) {
+fun EcommerceNavigation(viewModel: MainViewModel) {
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
     val currentTab = Tab.entries.find { entry?.destination?.hasRoute(it.route::class) == true }
     val cartCount by viewModel.cartCount.collectAsStateWithLifecycle()
+    val isWide = isWideWindow()
 
-    Scaffold(
-        bottomBar = {
-            if (currentTab != null) AppNavigationBar(currentTab, cartCount, navController::openTab)
-        },
-        contentWindowInsets = WindowInsets(0),
-    ) { padding ->
-        AppNavHost(
-            navController,
-            Modifier.padding(padding).then(
-                if (currentTab != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier,
-            ),
-        )
-    }
-}
-
-@Composable
-private fun AppNavigationBar(current: Tab, cartCount: Int, onTab: (Tab) -> Unit) {
-    Column {
-        HorizontalDivider()
-        NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-            Tab.entries.forEach { tab ->
-                NavigationBarItem(
-                    selected = tab == current,
-                    onClick = { onTab(tab) },
-                    icon = {
-                        BadgedBox(badge = { if (tab == Tab.CART && cartCount > 0) CartBadge(cartCount) }) {
-                            Icon(painterResource(tab.icon), contentDescription = null)
-                        }
-                    },
-                    label = { Text(stringResource(tab.title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                )
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Row {
+            if (currentTab != null && isWide) SideTabs(currentTab, cartCount, navController::openTab)
+            Column(Modifier.weight(1f)) {
+                val usedInsets = when {
+                    currentTab == null -> WindowInsets(0)
+                    isWide -> WindowInsets.safeDrawing.only(WindowInsetsSides.Start)
+                    else -> WindowInsets.navigationBars
+                }
+                AppNavHost(navController, Modifier.weight(1f).consumeWindowInsets(usedInsets))
+                if (currentTab != null && !isWide) BottomTabs(currentTab, cartCount, navController::openTab)
             }
         }
     }
 }
-
-@Composable
-private fun CartBadge(count: Int) = Badge { Text(stringResource(R.string.number, count)) }
 
 /** Every tab keeps its own state. */
 private fun NavHostController.openTab(tab: Tab) = navigate(tab.route) {
@@ -119,22 +85,22 @@ private fun NavHostController.openTab(tab: Tab) = navigate(tab.route) {
 private fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
     val back: () -> Unit = { navController.navigateUp() }
     val openProduct: (Int) -> Unit = { navController.navigate(ProductRoute(it)) }
+    val openCategory: (Category) -> Unit = { navController.navigate(CategoryProductsRoute(it.id, it.title)) }
+    val openSearch: () -> Unit = { navController.navigate(SearchRoute) { launchSingleTop = true } }
     val openLogin: () -> Unit = { navController.navigate(LoginRoute) { launchSingleTop = true } }
     val openHome: () -> Unit = { navController.openTab(Tab.HOME) }
 
     NavHost(navController, startDestination = HomeRoute, modifier = modifier) {
         composable<HomeRoute> {
             HomeScreen(
-                onSearch = { navController.navigate(SearchRoute) },
-                onCategory = { navController.navigate(CategoryProductsRoute(it.id, it.title)) },
+                onSearch = openSearch,
+                onCategory = openCategory,
                 onProduct = openProduct,
             )
         }
         composable<SearchRoute> { SearchScreen(back, openProduct) }
-        composable<CategoriesRoute> {
-            CategoriesScreen(onCategory = { navController.navigate(CategoryProductsRoute(it.id, it.title)) })
-        }
-        composable<CategoryProductsRoute> { CategoryProductsScreen(back, openProduct) }
+        composable<CategoriesRoute> { CategoriesScreen(openCategory) }
+        composable<CategoryProductsRoute> { CategoryProductsScreen(back, openSearch, openProduct) }
 
         composable<ProductRoute> {
             ProductScreen(
@@ -151,7 +117,10 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
         composable<CommentRoute> { CommentScreen(back) }
         composable<PriceChartRoute> { PriceChartScreen(back) }
         composable<ComparePickerRoute> {
-            ComparePickerScreen(back, onPicked = { first, second -> navController.navigate(CompareRoute(first, second)) })
+            ComparePickerScreen(
+                back,
+                onPicked = { first, second -> navController.navigate(CompareRoute(first, second)) },
+            )
         }
         composable<CompareRoute> { CompareScreen(back, openProduct) }
 
@@ -185,6 +154,8 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
             ProfileScreen(
                 onLogin = openLogin,
                 onEdit = { navController.navigate(ProfileEditRoute) },
+                onPassword = { navController.navigate(PasswordRoute) },
+                onAppearance = { navController.navigate(AppearanceRoute) },
                 onOrders = { navController.navigate(OrdersRoute) },
                 onFavorites = { navController.navigate(FavoritesRoute) },
                 onComments = { navController.navigate(MyCommentsRoute) },
@@ -192,6 +163,8 @@ private fun AppNavHost(navController: NavHostController, modifier: Modifier = Mo
             )
         }
         composable<ProfileEditRoute> { ProfileEditScreen(back) }
+        composable<PasswordRoute> { PasswordScreen(back) }
+        composable<AppearanceRoute> { AppearanceScreen(back) }
         composable<FavoritesRoute> { FavoritesScreen(back, openProduct) }
         composable<MyCommentsRoute> { MyCommentsScreen(back, openProduct) }
         composable<AddressesRoute> {

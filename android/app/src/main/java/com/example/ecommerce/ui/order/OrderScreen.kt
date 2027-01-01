@@ -1,18 +1,19 @@
 package com.example.ecommerce.ui.order
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,8 +22,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,18 +38,26 @@ import com.example.ecommerce.data.model.OrderItem
 import com.example.ecommerce.data.model.OrderStatus
 import com.example.ecommerce.data.repository.CartRepository
 import com.example.ecommerce.ui.common.AddressText
+import com.example.ecommerce.ui.common.AppButton
+import com.example.ecommerce.ui.common.AppCard
 import com.example.ecommerce.ui.common.AppScaffold
+import com.example.ecommerce.ui.common.ButtonTone
 import com.example.ecommerce.ui.common.ConfirmDialog
+import com.example.ecommerce.ui.common.IconTile
 import com.example.ecommerce.ui.common.LabelRow
+import com.example.ecommerce.ui.common.LinePadding
 import com.example.ecommerce.ui.common.LoadContent
 import com.example.ecommerce.ui.common.LoadViewModel
+import com.example.ecommerce.ui.common.PageList
 import com.example.ecommerce.ui.common.ProductPhoto
-import com.example.ecommerce.ui.common.SectionTitle
+import com.example.ecommerce.ui.common.TotalRow
 import com.example.ecommerce.ui.common.UiState
+import com.example.ecommerce.ui.common.priceString
 import com.example.ecommerce.ui.common.toDisplayDate
-import com.example.ecommerce.ui.common.toPrice
 import com.example.ecommerce.ui.navigation.OrderRoute
+import kotlinx.coroutines.flow.first
 import org.koin.androidx.compose.koinViewModel
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class OrderViewModel(
     savedStateHandle: SavedStateHandle,
@@ -79,7 +92,22 @@ fun OrderScreen(onBack: () -> Unit, onProduct: (Int) -> Unit, viewModel: OrderVi
         viewModel = viewModel,
     ) { padding ->
         LoadContent(viewModel, Modifier.padding(padding)) { order ->
-            OrderContent(order, busy, onProduct, onCancel = { confirming = true })
+            PageList {
+                item { StatusCard(order.status) }
+                item { ItemsCard(order, onProduct) }
+                item { DeliveryCard(order) }
+                if (order.status == OrderStatus.PENDING) {
+                    item {
+                        AppButton(
+                            stringResource(R.string.cancel_order),
+                            onClick = { confirming = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            busy = busy,
+                            tone = ButtonTone.DANGER,
+                        )
+                    }
+                }
+            }
         }
     }
     if (confirming) {
@@ -92,49 +120,105 @@ fun OrderScreen(onBack: () -> Unit, onProduct: (Int) -> Unit, viewModel: OrderVi
     }
 }
 
+/** The steps of an order. */
+private enum class Step(val status: OrderStatus, @param:DrawableRes val icon: Int, @param:StringRes val title: Int) {
+    PREPARING(OrderStatus.PENDING, R.drawable.ic_box, R.string.step_preparing),
+    SENT(OrderStatus.SENT, R.drawable.ic_truck, R.string.status_sent),
+    DELIVERED(OrderStatus.DELIVERED, R.drawable.ic_home, R.string.status_delivered),
+}
+
+private val OrderStatus.note: Int
+    @StringRes get() = when (this) {
+        OrderStatus.PENDING -> R.string.order_pending_note
+        OrderStatus.SENT -> R.string.order_sent_note
+        OrderStatus.DELIVERED -> R.string.order_delivered_note
+        OrderStatus.CANCELED -> R.string.order_canceled_note
+    }
+
 @Composable
-private fun OrderContent(order: Order, busy: Boolean, onProduct: (Int) -> Unit, onCancel: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize()) {
-        item {
-            Row(Modifier.fillMaxWidth().padding(16.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Text(order.date.toDisplayDate())
-                StatusBadge(order.status)
-            }
+private fun StatusCard(status: OrderStatus) {
+    AppCard {
+        if (status == OrderStatus.CANCELED) {
+            StatusTag(status)
+        } else {
+            val current = Step.entries.first { it.status == status }
+            Row { Step.entries.forEach { StepTile(it, current, Modifier.weight(1f)) } }
             HorizontalDivider()
         }
-        items(order.items, key = { it.id }) { item ->
+        Text(
+            stringResource(status.note),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@Composable
+private fun StepTile(step: Step, current: Step, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val isCurrent = step == current
+    val (background, content) = when {
+        isCurrent -> colors.primary to colors.onPrimary
+        step < current -> colors.primaryContainer to colors.onPrimaryContainer
+        else -> colors.surfaceVariant to colors.onSurfaceVariant
+    }
+    Column(
+        modifier.semantics(mergeDescendants = true) { selected = isCurrent },
+        Arrangement.spacedBy(6.dp),
+        Alignment.CenterHorizontally,
+    ) {
+        IconTile(step.icon, size = 52.dp, color = background, contentColor = content)
+        Text(
+            stringResource(step.title),
+            color = if (isCurrent) colors.onSurface else colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.labelMedium,
+        )
+    }
+}
+
+@Composable
+private fun ItemsCard(order: Order, onProduct: (Int) -> Unit) {
+    AppCard(padding = PaddingValues(0.dp), spacing = 0.dp) {
+        order.items.forEach { item ->
             // A product that is not sold any more has no page
-            val modifier = item.product?.let { id -> Modifier.clickable { onProduct(id) } } ?: Modifier
-            OrderItemRow(item, modifier)
+            val click = item.product?.let { id -> Modifier.clickable { onProduct(id) } } ?: Modifier
+            OrderItemRow(item, click.padding(LinePadding))
             HorizontalDivider(Modifier.padding(horizontal = 16.dp))
         }
-        item {
-            Column(Modifier.padding(16.dp), Arrangement.spacedBy(16.dp)) {
-                LabelRow(stringResource(R.string.total), order.totalPrice.toPrice(), strong = true)
-                SectionTitle(stringResource(R.string.delivery_address))
-                AddressText(order.fullName, order.phone, order.city, order.street, order.postalCode)
-                if (order.status == OrderStatus.PENDING) {
-                    OutlinedButton(onCancel, Modifier.fillMaxWidth(), enabled = !busy) {
-                        Text(stringResource(R.string.cancel_order))
-                    }
-                }
-            }
-        }
+        TotalRow(order.totalPrice, Modifier.padding(LinePadding))
     }
 }
 
 @Composable
 private fun OrderItemRow(item: OrderItem, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().padding(16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-        ProductPhoto(item.image, Modifier.size(64.dp).clip(MaterialTheme.shapes.small), padding = 4.dp)
-        Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+    Row(modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        ProductPhoto(item.image, Modifier.size(56.dp), padding = 4.dp)
+        Column(Modifier.weight(1f)) {
             Text(item.title, style = MaterialTheme.typography.titleSmall)
             Text(
-                stringResource(R.string.count_and_price, item.count, item.price.toPrice()),
-                style = MaterialTheme.typography.bodySmall,
+                stringResource(R.string.count_and_price, item.count, priceString(item.price)),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
             )
         }
-        Text(item.totalPrice.toPrice(), style = MaterialTheme.typography.titleSmall)
+        Text(priceString(item.totalPrice), style = MaterialTheme.typography.titleSmall)
+    }
+}
+
+@Composable
+private fun DeliveryCard(order: Order) {
+    AppCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Icon(
+                painterResource(R.drawable.ic_place),
+                contentDescription = stringResource(R.string.delivery_address),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            AddressText(order.fullName, order.phone, order.city, order.street, order.postalCode)
+        }
+        HorizontalDivider()
+        LabelRow(stringResource(R.string.order_date), order.date.toDisplayDate())
+        LabelRow(stringResource(R.string.payment), stringResource(R.string.on_delivery))
     }
 }

@@ -20,7 +20,7 @@ fun UiText.asString(): String = when (this) {
 }
 
 fun Throwable.toUiText(): UiText = when (this) {
-    is ApiException -> UiText.Raw(message.orEmpty())
+    is ApiException -> UiText.Raw(message.orEmpty().withLocalDigits())
     is IOException -> UiText.Resource(R.string.error_connection)
     else -> UiText.Resource(R.string.error_server)
 }

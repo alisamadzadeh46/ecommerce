@@ -35,6 +35,8 @@ class FakeServer : Dispatcher() {
             path == "home/" -> json("[]")
             path == "home/category/" -> json("""[{"id": 1, "title": "Phones", "image": "", "parent": null}]""")
             path == "home/product/" -> json("[$product]")
+            path == "home/cheaper/" -> json("[]")
+            path == "home/price/" -> json(prices)
             path == "home/product/1/" -> json("""{"Product": [$product], "Images": []}""")
             path == "home/rating/1/" || path == "home/product/1/comments/" -> json("[]")
             path == "account/dj-rest-auth/login/" ->
@@ -46,7 +48,8 @@ class FakeServer : Dispatcher() {
             path == "account/addresses/" -> json("[$address]")
             path == "cart/" -> json(cart)
             path == "cart/add/1/" -> changeCount(count + 1)
-            path == "cart/item/1/" -> changeCount(if (request.method == "DELETE") 0 else body.filter(Char::isDigit).toInt())
+            path == "cart/item/1/" ->
+                changeCount(if (request.method == "DELETE") 0 else body.filter(Char::isDigit).toInt())
             path == "cart/checkout/" -> json(order).also {
                 count = 0
                 ordered = true
@@ -70,7 +73,11 @@ class FakeServer : Dispatcher() {
     private val product
         get() = """{"id": 1, "category": 1, "title": "Galaxy A71", "description": "", "detail": "", "image": "",
             "price": 500, "final_price": 450, "discount": 10, "amount": $stock, "color": "Silver", "score": 4.5,
-            "club": "", "warranty": "18 months", "is_favorite": false}"""
+            "club": "", "warranty": "18 months", "highest_price": 500, "is_lowest_price": true,
+            "is_favorite": false}"""
+
+    private val prices = """[{"id": 1, "price": 500, "create_at": "2026-10-01"},
+        {"id": 2, "price": 450, "create_at": "2026-12-01"}]"""
 
     private val cart
         get() = if (count == 0) {
@@ -80,11 +87,11 @@ class FakeServer : Dispatcher() {
                 "count": $count, "price": ${500 * count}, "discount": ${50 * count}, "total_price": ${450 * count}}"""
         }
 
-    private val address = """{"id": 1, "full_name": "Ali", "phone": "0912", "city": "Tehran", "street": "Azadi 1",
-        "postal_code": "12345"}"""
+    private val address = """{"id": 1, "full_name": "Ali", "phone": "09120000000", "city": "Tehran",
+        "street": "Azadi 1", "postal_code": "1234567890"}"""
 
-    private val order = """{"id": 1, "status": "pending", "full_name": "Ali", "phone": "0912", "city": "Tehran",
-        "street": "Azadi 1", "postal_code": "12345", "total_price": 900, "create_at": "2027-01-01T10:00:00Z",
+    private val order = """{"id": 1, "status": "pending", "full_name": "Ali", "phone": "09120000000", "city": "Tehran",
+        "street": "Azadi 1", "postal_code": "1234567890", "total_price": 900, "create_at": "2027-01-01T10:00:00Z",
         "items": [{"id": 1, "product": 1, "title": "Galaxy A71", "image": null, "price": 450, "count": 2,
         "total_price": 900}]}"""
 }

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#D01127</color>
+    <color name="brand">#1B2A6B</color>
+    <!-- Behind the first frame of the app. The rest of the colors is in ColorThemes.kt -->
+    <color name="window_background">#F5F6FA</color>
 </resources>

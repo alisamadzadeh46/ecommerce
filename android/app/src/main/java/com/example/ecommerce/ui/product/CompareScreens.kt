@@ -1,32 +1,37 @@
 package com.example.ecommerce.ui.product
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.ecommerce.R
 import com.example.ecommerce.data.model.Product
+import com.example.ecommerce.ui.common.AppCard
 import com.example.ecommerce.ui.common.AppScaffold
+import com.example.ecommerce.ui.common.LinePadding
+import com.example.ecommerce.ui.common.LinesCard
 import com.example.ecommerce.ui.common.LoadContent
 import com.example.ecommerce.ui.common.MessageBox
+import com.example.ecommerce.ui.common.PageList
 import com.example.ecommerce.ui.common.ProductGrid
 import com.example.ecommerce.ui.common.ProductPhoto
-import com.example.ecommerce.ui.common.toPrice
+import com.example.ecommerce.ui.common.ProductPrice
+import com.example.ecommerce.ui.common.SectionTitle
+import com.example.ecommerce.ui.common.Tag
 import com.example.ecommerce.ui.common.toScore
+import kotlinx.coroutines.flow.first
 import org.koin.androidx.compose.koinViewModel
 
 /** Asks for the second product of the comparison. */
@@ -52,55 +57,74 @@ fun CompareScreen(onBack: () -> Unit, onProduct: (Int) -> Unit, viewModel: Compa
     AppScaffold(stringResource(R.string.compare), onBack = onBack, viewModel = viewModel) { padding ->
         LoadContent(viewModel, Modifier.padding(padding)) { comparison ->
             val (first, second) = comparison
-            LazyColumn(Modifier.fillMaxSize()) {
+            val groups = listOf(generalGroup(first, second)) + comparison.groups
+            PageList {
                 item {
-                    Row(Modifier.padding(16.dp), Arrangement.spacedBy(16.dp)) {
-                        ComparedProduct(first, Modifier.weight(1f).clickable { onProduct(first.id) })
-                        ComparedProduct(second, Modifier.weight(1f).clickable { onProduct(second.id) })
+                    Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp)) {
+                        val card = Modifier.weight(1f).fillMaxHeight()
+                        ComparedProduct(first, first.finalPrice < second.finalPrice, onProduct, card)
+                        ComparedProduct(second, second.finalPrice < first.finalPrice, onProduct, card)
                     }
                 }
-                item {
-                    CompareRow(
-                        stringResource(R.string.price),
-                        first.finalPrice.toPrice(),
-                        second.finalPrice.toPrice(),
-                    )
+                items(groups) { group ->
+                    if (group.title.isNotEmpty()) SectionTitle(group.title)
+                    LinesCard(group.properties) { ComparedValues(it, Modifier.padding(LinePadding)) }
                 }
-                if (first.score > 0 || second.score > 0) {
-                    item { CompareRow(stringResource(R.string.score), first.scoreText, second.scoreText) }
-                }
-                item { CompareRow(stringResource(R.string.color), first.color, second.color) }
-                item { CompareRow(stringResource(R.string.warranty), first.warranty, second.warranty) }
-                items(comparison.properties) { CompareRow(it.title, it.first, it.second) }
             }
         }
     }
 }
 
-private val Product.scoreText: String? get() = if (score > 0) score.toScore() else null
+/** What the shop knows about every product. */
+@Composable
+private fun generalGroup(first: Product, second: Product) = ComparedGroup(
+    title = stringResource(R.string.general),
+    properties = listOf(
+        ComparedProperty(stringResource(R.string.score), scoreText(first), scoreText(second)),
+        ComparedProperty(stringResource(R.string.color), first.color, second.color),
+        ComparedProperty(stringResource(R.string.warranty), first.warranty, second.warranty),
+    ),
+)
 
 @Composable
-private fun ComparedProduct(product: Product, modifier: Modifier = Modifier) {
-    Column(modifier, Arrangement.spacedBy(8.dp)) {
-        ProductPhoto(product.image, Modifier.fillMaxWidth().height(140.dp).clip(MaterialTheme.shapes.medium))
+private fun scoreText(product: Product): String =
+    if (product.score > 0) {
+        stringResource(R.string.score_text, product.score.toScore())
+    } else {
+        stringResource(R.string.no_comments)
+    }
+
+@Composable
+private fun ComparedProduct(
+    product: Product,
+    isCheaper: Boolean,
+    onProduct: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AppCard(modifier, onClick = { onProduct(product.id) }, padding = PaddingValues(12.dp), spacing = 8.dp) {
+        ProductPhoto(product.image, Modifier.fillMaxWidth().height(112.dp), padding = 4.dp, faded = !product.inStock)
         Text(product.title, style = MaterialTheme.typography.titleSmall)
+        ProductPrice(product)
+        if (isCheaper && product.inStock) Tag(stringResource(R.string.cheaper))
     }
 }
 
 @Composable
-private fun CompareRow(title: String, first: String?, second: String?) {
-    Column(Modifier.padding(horizontal = 16.dp)) {
-        HorizontalDivider()
+private fun ComparedValues(property: ComparedProperty, modifier: Modifier = Modifier) {
+    Column(modifier, Arrangement.spacedBy(4.dp)) {
         Text(
-            title,
-            Modifier.padding(top = 10.dp),
-            style = MaterialTheme.typography.labelMedium,
+            property.title,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium,
         )
-        Row(Modifier.padding(top = 2.dp, bottom = 10.dp), Arrangement.spacedBy(16.dp)) {
-            val none = stringResource(R.string.no_value)
-            Text(first ?: none, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Text(second ?: none, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            listOf(property.first, property.second).forEach { value ->
+                Text(
+                    value.orEmpty().ifBlank { stringResource(R.string.no_value) },
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+            }
         }
     }
 }

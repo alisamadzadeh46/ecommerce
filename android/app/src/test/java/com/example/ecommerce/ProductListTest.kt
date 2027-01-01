@@ -5,6 +5,7 @@ import com.example.ecommerce.data.model.Property
 import com.example.ecommerce.ui.category.ProductFilter
 import com.example.ecommerce.ui.category.SortOrder
 import com.example.ecommerce.ui.category.filtered
+import com.example.ecommerce.ui.product.ComparedGroup
 import com.example.ecommerce.ui.product.ComparedProperty
 import com.example.ecommerce.ui.product.compareProperties
 import org.junit.Assert.assertEquals
@@ -35,13 +36,15 @@ class ProductListTest {
 
     @Test
     fun `puts the same properties next to each other`() {
-        val first = properties("Display" to "", "Size" to "6.7 in", "Memory" to "128 GB")
-        val second = properties("Display" to "", "Size" to "6.5 in", "NFC" to "No")
+        val first = properties("Display" to "", "Size" to "6.7 in", "Storage" to "", "Memory" to "128 GB")
+        val second = properties("Display" to "", "Size" to "6.5 in", "Glass" to "Yes")
         assertEquals(
             listOf(
-                ComparedProperty("Size", "6.7 in", "6.5 in"),
-                ComparedProperty("Memory", "128 GB", null),
-                ComparedProperty("NFC", null, "No"),
+                ComparedGroup(
+                    "Display",
+                    listOf(ComparedProperty("Size", "6.7 in", "6.5 in"), ComparedProperty("Glass", null, "Yes")),
+                ),
+                ComparedGroup("Storage", listOf(ComparedProperty("Memory", "128 GB", null))),
             ),
             compareProperties(first, second),
         )

@@ -19,13 +19,17 @@ fun AddressText(
     postalCode: String,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier, Arrangement.spacedBy(4.dp)) {
+    Column(modifier, Arrangement.spacedBy(2.dp)) {
         Text(fullName, style = MaterialTheme.typography.titleSmall)
-        Text(stringResource(R.string.address_line, city, street), style = MaterialTheme.typography.bodyMedium)
         Text(
-            stringResource(R.string.address_contact, postalCode, phone),
-            style = MaterialTheme.typography.bodySmall,
+            stringResource(R.string.address_line, city, street),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            stringResource(R.string.address_contact, postalCode.withLocalDigits(), phone.withLocalDigits()),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium,
         )
     }
 }
