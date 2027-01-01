@@ -1,0 +1,10 @@
+Django==6.1.4
+djangorestframework==3.18.3
+djangorestframework-simplejwt==5.5.1
+dj-rest-auth==7.3.2
+django-allauth[socialaccount]==65.23.4
+django-mptt==0.25.0
+drf-spectacular[sidecar]==0.30.0
+pillow==13.0.0
+python-dotenv==1.2.5
+whitenoise==6.12.0

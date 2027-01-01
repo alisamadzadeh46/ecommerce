@@ -1,0 +1,928 @@
+[
+{
+ "model": "home.slider",
+ "pk": 1,
+ "fields": {
+  "name": "Galaxy A71",
+  "image": "slider_main/galaxy-a71.jpg"
+ }
+},
+{
+ "model": "home.slider",
+ "pk": 2,
+ "fields": {
+  "name": "Galaxy A12",
+  "image": "slider_main/galaxy-a12.jpg"
+ }
+},
+{
+ "model": "home.slider",
+ "pk": 3,
+ "fields": {
+  "name": "Cases",
+  "image": "slider_main/cases.jpg"
+ }
+},
+{
+ "model": "home.category",
+ "pk": 1,
+ "fields": {
+  "parent": null,
+  "title": "Digital",
+  "image": "category/digital.png",
+  "slug": "digital",
+  "status": "True",
+  "create_at": "2026-12-31T23:12:10.643Z",
+  "update_at": "2026-12-31T23:12:10.643Z",
+  "lft": 1,
+  "rght": 6,
+  "tree_id": 4,
+  "level": 0
+ }
+},
+{
+ "model": "home.category",
+ "pk": 2,
+ "fields": {
+  "parent": null,
+  "title": "Books",
+  "image": "category/open-book.png",
+  "slug": "books",
+  "status": "True",
+  "create_at": "2026-12-31T23:12:10.707Z",
+  "update_at": "2026-12-31T23:12:10.708Z",
+  "lft": 1,
+  "rght": 2,
+  "tree_id": 1,
+  "level": 0
+ }
+},
+{
+ "model": "home.category",
+ "pk": 3,
+ "fields": {
+  "parent": null,
+  "title": "Clothing",
+  "image": "category/tshirt.png",
+  "slug": "clothing",
+  "status": "True",
+  "create_at": "2026-12-31T23:12:10.758Z",
+  "update_at": "2026-12-31T23:12:10.759Z",
+  "lft": 1,
+  "rght": 2,
+  "tree_id": 3,
+  "level": 0
+ }
+},
+{
+ "model": "home.category",
+ "pk": 4,
+ "fields": {
+  "parent": null,
+  "title": "Home",
+  "image": "category/home.png",
+  "slug": "home",
+  "status": "True",
+  "create_at": "2026-12-31T23:12:10.786Z",
+  "update_at": "2026-12-31T23:12:10.786Z",
+  "lft": 1,
+  "rght": 2,
+  "tree_id": 7,
+  "level": 0
+ }
+},
+{
+ "model": "home.category",
+ "pk": 5,
+ "fields": {
+  "parent": null,
+  "title": "Health",
+  "image": "category/heart.png",
+  "slug": "health",
+  "status": "True",
+  "create_at": "2026-12-31T23:12:10.835Z",
+  "update_at": "2026-12-31T23:12:10.835Z",
+  "lft": 1,
+  "rght": 2,
+  "tree_id": 6,
+  "level": 0
+ }
+},
+{
+ "model": "home.category",
+ "pk": 6,
+ "fields": {
+  "parent": null,
+  "title": "Drinks",
+  "image": "category/cocktail.png",
+  "slug": "drinks",
+  "status": "True",
+  "create_at": "2026-12-31T23:12:10.889Z",
+  "update_at": "2026-12-31T23:12:10.889Z",
+  "lft": 1,
+  "rght": 2,
+  "tree_id": 5,
+  "level": 0
+ }
+},
+{
+ "model": "home.category",
+ "pk": 7,
+ "fields": {
+  "parent": null,
+  "title": "Car",
+  "image": "category/car.png",
+  "slug": "car",
+  "status": "True",
+  "create_at": "2026-12-31T23:12:10.954Z",
+  "update_at": "2026-12-31T23:12:10.954Z",
+  "lft": 1,
+  "rght": 2,
+  "tree_id": 2,
+  "level": 0
+ }
+},
+{
+ "model": "home.category",
+ "pk": 8,
+ "fields": {
+  "parent": 1,
+  "title": "Phones",
+  "image": "category/phone.png",
+  "slug": "phones",
+  "status": "True",
+  "create_at": "2026-12-31T23:12:11.009Z",
+  "update_at": "2026-12-31T23:12:11.009Z",
+  "lft": 4,
+  "rght": 5,
+  "tree_id": 4,
+  "level": 1
+ }
+},
+{
+ "model": "home.category",
+ "pk": 9,
+ "fields": {
+  "parent": 1,
+  "title": "Cases",
+  "image": "category/case.png",
+  "slug": "cases",
+  "status": "True",
+  "create_at": "2026-12-31T23:12:11.075Z",
+  "update_at": "2026-12-31T23:12:11.075Z",
+  "lft": 2,
+  "rght": 3,
+  "tree_id": 4,
+  "level": 1
+ }
+},
+{
+ "model": "home.product",
+ "pk": 1,
+ "fields": {
+  "category": 8,
+  "title": "Samsung Galaxy A71 128GB",
+  "keywords": "samsung, galaxy, a71, phone, mobile",
+  "description": "6.7 inch AMOLED phone with a 64 MP camera",
+  "image": "product_main/galaxy-a71.jpg",
+  "price": 420,
+  "offer": 379,
+  "amount": 12,
+  "detail": "The Galaxy A71 has a 6.7 inch Super AMOLED Plus screen, a quad camera with a 64 MP main sensor and a 4,500 mAh battery with 25 W fast charging.",
+  "slug": "samsung-galaxy-a71",
+  "status": "True",
+  "color": "Silver, Black, Blue, Pink",
+  "score": 0.0,
+  "club": "35 points",
+  "warranty": "18 months",
+  "amazing": true,
+  "create_at": "2026-12-31T23:12:11.097Z",
+  "update_at": "2026-12-31T23:12:11.097Z"
+ }
+},
+{
+ "model": "home.product",
+ "pk": 2,
+ "fields": {
+  "category": 8,
+  "title": "Samsung Galaxy A12 64GB",
+  "keywords": "samsung, galaxy, a12, phone, mobile",
+  "description": "6.5 inch phone with a 5,000 mAh battery",
+  "image": "product_main/galaxy-a12.jpg",
+  "price": 180,
+  "offer": 0,
+  "amount": 25,
+  "detail": "The Galaxy A12 has a 6.5 inch screen, a quad camera with a 48 MP main sensor and a 5,000 mAh battery.",
+  "slug": "samsung-galaxy-a12",
+  "status": "True",
+  "color": "White, Blue, Black",
+  "score": 0.0,
+  "club": "15 points",
+  "warranty": "18 months",
+  "amazing": true,
+  "create_at": "2026-12-31T23:12:11.970Z",
+  "update_at": "2026-12-31T23:12:11.970Z"
+ }
+},
+{
+ "model": "home.product",
+ "pk": 3,
+ "fields": {
+  "category": 9,
+  "title": "Clear case for Galaxy A71",
+  "keywords": "case, cover, clear, a71",
+  "description": "Transparent flexible case",
+  "image": "product_main/galaxy-a71-clear-case.jpg",
+  "price": 15,
+  "offer": 12,
+  "amount": 40,
+  "detail": "A transparent flexible case that keeps the color of the phone visible.",
+  "slug": "galaxy-a71-clear-case",
+  "status": "True",
+  "color": "Clear",
+  "score": 0.0,
+  "club": "1 point",
+  "warranty": "None",
+  "amazing": true,
+  "create_at": "2026-12-31T23:12:12.838Z",
+  "update_at": "2026-12-31T23:12:12.838Z"
+ }
+},
+{
+ "model": "home.product",
+ "pk": 4,
+ "fields": {
+  "category": 9,
+  "title": "Carbon case for Galaxy A71",
+  "keywords": "case, cover, carbon, a71",
+  "description": "Shock absorbing case with a carbon look",
+  "image": "product_main/galaxy-a71-carbon-case.jpg",
+  "price": 18,
+  "offer": 0,
+  "amount": 0,
+  "detail": "A flexible case with a brushed carbon look and raised edges around the camera.",
+  "slug": "galaxy-a71-carbon-case",
+  "status": "True",
+  "color": "Black",
+  "score": 0.0,
+  "club": "1 point",
+  "warranty": "None",
+  "amazing": true,
+  "create_at": "2026-12-31T23:12:13.107Z",
+  "update_at": "2026-12-31T23:12:13.107Z"
+ }
+},
+{
+ "model": "home.images",
+ "pk": 1,
+ "fields": {
+  "product": 1,
+  "title": "Silver",
+  "image": "product_image/galaxy-a71-silver.jpg"
+ }
+},
+{
+ "model": "home.images",
+ "pk": 2,
+ "fields": {
+  "product": 1,
+  "title": "Colors",
+  "image": "product_image/galaxy-a71-colors.jpg"
+ }
+},
+{
+ "model": "home.images",
+ "pk": 3,
+ "fields": {
+  "product": 2,
+  "title": "Colors",
+  "image": "product_image/galaxy-a12-colors.jpg"
+ }
+},
+{
+ "model": "home.images",
+ "pk": 4,
+ "fields": {
+  "product": 2,
+  "title": "Black",
+  "image": "product_image/galaxy-a12-black.jpg"
+ }
+},
+{
+ "model": "home.images",
+ "pk": 5,
+ "fields": {
+  "product": 2,
+  "title": "White",
+  "image": "product_image/galaxy-a12-white.jpg"
+ }
+},
+{
+ "model": "home.images",
+ "pk": 6,
+ "fields": {
+  "product": 3,
+  "title": "Clear",
+  "image": "product_main/galaxy-a71-clear-case.jpg"
+ }
+},
+{
+ "model": "home.images",
+ "pk": 7,
+ "fields": {
+  "product": 4,
+  "title": "Black",
+  "image": "product_main/galaxy-a71-carbon-case.jpg"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 1,
+ "fields": {
+  "product": 1,
+  "title": "Display",
+  "value": ""
+ }
+},
+{
+ "model": "home.property",
+ "pk": 2,
+ "fields": {
+  "product": 1,
+  "title": "Size",
+  "value": "6.7 inches"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 3,
+ "fields": {
+  "product": 1,
+  "title": "Resolution",
+  "value": "1080 x 2400"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 4,
+ "fields": {
+  "product": 1,
+  "title": "Technology",
+  "value": "Super AMOLED Plus"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 5,
+ "fields": {
+  "product": 1,
+  "title": "Hardware",
+  "value": ""
+ }
+},
+{
+ "model": "home.property",
+ "pk": 6,
+ "fields": {
+  "product": 1,
+  "title": "Chipset",
+  "value": "Snapdragon 730"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 7,
+ "fields": {
+  "product": 1,
+  "title": "Memory",
+  "value": "8 GB"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 8,
+ "fields": {
+  "product": 1,
+  "title": "Storage",
+  "value": "128 GB"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 9,
+ "fields": {
+  "product": 1,
+  "title": "Camera",
+  "value": ""
+ }
+},
+{
+ "model": "home.property",
+ "pk": 10,
+ "fields": {
+  "product": 1,
+  "title": "Main camera",
+  "value": "64 MP"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 11,
+ "fields": {
+  "product": 1,
+  "title": "Front camera",
+  "value": "32 MP"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 12,
+ "fields": {
+  "product": 1,
+  "title": "Body",
+  "value": ""
+ }
+},
+{
+ "model": "home.property",
+ "pk": 13,
+ "fields": {
+  "product": 1,
+  "title": "Battery",
+  "value": "4500 mAh"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 14,
+ "fields": {
+  "product": 1,
+  "title": "Weight",
+  "value": "179 g"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 15,
+ "fields": {
+  "product": 2,
+  "title": "Display",
+  "value": ""
+ }
+},
+{
+ "model": "home.property",
+ "pk": 16,
+ "fields": {
+  "product": 2,
+  "title": "Size",
+  "value": "6.5 inches"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 17,
+ "fields": {
+  "product": 2,
+  "title": "Resolution",
+  "value": "720 x 1600"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 18,
+ "fields": {
+  "product": 2,
+  "title": "Technology",
+  "value": "PLS IPS"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 19,
+ "fields": {
+  "product": 2,
+  "title": "Hardware",
+  "value": ""
+ }
+},
+{
+ "model": "home.property",
+ "pk": 20,
+ "fields": {
+  "product": 2,
+  "title": "Chipset",
+  "value": "Helio P35"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 21,
+ "fields": {
+  "product": 2,
+  "title": "Memory",
+  "value": "4 GB"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 22,
+ "fields": {
+  "product": 2,
+  "title": "Storage",
+  "value": "64 GB"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 23,
+ "fields": {
+  "product": 2,
+  "title": "Camera",
+  "value": ""
+ }
+},
+{
+ "model": "home.property",
+ "pk": 24,
+ "fields": {
+  "product": 2,
+  "title": "Main camera",
+  "value": "48 MP"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 25,
+ "fields": {
+  "product": 2,
+  "title": "Front camera",
+  "value": "8 MP"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 26,
+ "fields": {
+  "product": 2,
+  "title": "Body",
+  "value": ""
+ }
+},
+{
+ "model": "home.property",
+ "pk": 27,
+ "fields": {
+  "product": 2,
+  "title": "Battery",
+  "value": "5000 mAh"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 28,
+ "fields": {
+  "product": 2,
+  "title": "Weight",
+  "value": "205 g"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 29,
+ "fields": {
+  "product": 3,
+  "title": "Body",
+  "value": ""
+ }
+},
+{
+ "model": "home.property",
+ "pk": 30,
+ "fields": {
+  "product": 3,
+  "title": "Material",
+  "value": "TPU"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 31,
+ "fields": {
+  "product": 3,
+  "title": "Fits",
+  "value": "Galaxy A71"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 32,
+ "fields": {
+  "product": 4,
+  "title": "Body",
+  "value": ""
+ }
+},
+{
+ "model": "home.property",
+ "pk": 33,
+ "fields": {
+  "product": 4,
+  "title": "Material",
+  "value": "TPU"
+ }
+},
+{
+ "model": "home.property",
+ "pk": 34,
+ "fields": {
+  "product": 4,
+  "title": "Fits",
+  "value": "Galaxy A71"
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 1,
+ "fields": {
+  "product": 1,
+  "title": "Display",
+  "value": 4.6
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 2,
+ "fields": {
+  "product": 1,
+  "title": "Camera",
+  "value": 4.3
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 3,
+ "fields": {
+  "product": 1,
+  "title": "Battery",
+  "value": 4.2
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 4,
+ "fields": {
+  "product": 1,
+  "title": "Value",
+  "value": 4.0
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 5,
+ "fields": {
+  "product": 2,
+  "title": "Display",
+  "value": 3.6
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 6,
+ "fields": {
+  "product": 2,
+  "title": "Camera",
+  "value": 3.7
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 7,
+ "fields": {
+  "product": 2,
+  "title": "Battery",
+  "value": 4.7
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 8,
+ "fields": {
+  "product": 2,
+  "title": "Value",
+  "value": 4.4
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 9,
+ "fields": {
+  "product": 3,
+  "title": "Quality",
+  "value": 4.1
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 10,
+ "fields": {
+  "product": 3,
+  "title": "Value",
+  "value": 4.5
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 11,
+ "fields": {
+  "product": 4,
+  "title": "Quality",
+  "value": 4.0
+ }
+},
+{
+ "model": "home.rating",
+ "pk": 12,
+ "fields": {
+  "product": 4,
+  "title": "Value",
+  "value": 4.2
+ }
+},
+{
+ "model": "home.price",
+ "pk": 2,
+ "fields": {
+  "product": 1,
+  "title": "Samsung Galaxy A71 128GB",
+  "price": 449,
+  "create_at": "2026-07-01",
+  "update_at": "2026-07-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 3,
+ "fields": {
+  "product": 1,
+  "title": "Samsung Galaxy A71 128GB",
+  "price": 445,
+  "create_at": "2026-08-01",
+  "update_at": "2026-08-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 4,
+ "fields": {
+  "product": 1,
+  "title": "Samsung Galaxy A71 128GB",
+  "price": 429,
+  "create_at": "2026-09-01",
+  "update_at": "2026-09-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 5,
+ "fields": {
+  "product": 1,
+  "title": "Samsung Galaxy A71 128GB",
+  "price": 435,
+  "create_at": "2026-10-01",
+  "update_at": "2026-10-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 6,
+ "fields": {
+  "product": 1,
+  "title": "Samsung Galaxy A71 128GB",
+  "price": 409,
+  "create_at": "2026-11-01",
+  "update_at": "2026-11-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 7,
+ "fields": {
+  "product": 1,
+  "title": "Samsung Galaxy A71 128GB",
+  "price": 379,
+  "create_at": "2026-12-01",
+  "update_at": "2026-12-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 9,
+ "fields": {
+  "product": 2,
+  "title": "Samsung Galaxy A12 64GB",
+  "price": 199,
+  "create_at": "2026-08-01",
+  "update_at": "2026-08-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 10,
+ "fields": {
+  "product": 2,
+  "title": "Samsung Galaxy A12 64GB",
+  "price": 195,
+  "create_at": "2026-09-01",
+  "update_at": "2026-09-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 11,
+ "fields": {
+  "product": 2,
+  "title": "Samsung Galaxy A12 64GB",
+  "price": 195,
+  "create_at": "2026-10-01",
+  "update_at": "2026-10-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 12,
+ "fields": {
+  "product": 2,
+  "title": "Samsung Galaxy A12 64GB",
+  "price": 189,
+  "create_at": "2026-11-01",
+  "update_at": "2026-11-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 13,
+ "fields": {
+  "product": 2,
+  "title": "Samsung Galaxy A12 64GB",
+  "price": 180,
+  "create_at": "2026-12-01",
+  "update_at": "2026-12-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 15,
+ "fields": {
+  "product": 3,
+  "title": "Clear case for Galaxy A71",
+  "price": 15,
+  "create_at": "2026-10-01",
+  "update_at": "2026-10-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 16,
+ "fields": {
+  "product": 3,
+  "title": "Clear case for Galaxy A71",
+  "price": 15,
+  "create_at": "2026-11-01",
+  "update_at": "2026-11-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 17,
+ "fields": {
+  "product": 3,
+  "title": "Clear case for Galaxy A71",
+  "price": 12,
+  "create_at": "2026-12-01",
+  "update_at": "2026-12-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 19,
+ "fields": {
+  "product": 4,
+  "title": "Carbon case for Galaxy A71",
+  "price": 20,
+  "create_at": "2026-11-01",
+  "update_at": "2026-11-01"
+ }
+},
+{
+ "model": "home.price",
+ "pk": 20,
+ "fields": {
+  "product": 4,
+  "title": "Carbon case for Galaxy A71",
+  "price": 18,
+  "create_at": "2026-12-01",
+  "update_at": "2026-12-01"
+ }
+}
+]

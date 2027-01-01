@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+.env
+db.sqlite3
+/backend/staticfiles/
+
+# Android
+*.iml
+.gradle/
+.kotlin/
+build/
+local.properties
+/captures/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
